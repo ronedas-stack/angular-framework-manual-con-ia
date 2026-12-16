@@ -1,0 +1,26 @@
+.nueva { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.nueva input {
+  flex: 1;
+  padding: .6rem .8rem;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  font: inherit;
+}
+.nueva button {
+  padding: .6rem 1.2rem;
+  border: 0;
+  border-radius: 8px;
+  background: #0284c7;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lista {
+  list-style: none;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+.vacia { padding: 1rem; color: #888; text-align: center; }

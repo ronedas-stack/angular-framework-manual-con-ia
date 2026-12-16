@@ -1,0 +1,9 @@
+<label [class.hecha]="tarea().hecha">
+  <input type="checkbox"
+         [checked]="tarea().hecha"
+         (change)="alternar.emit(tarea().id)">
+  {{ tarea().titulo }}
+</label>
+<button type="button"
+        [attr.aria-label]="'Eliminar ' + tarea().titulo"
+        (click)="eliminar.emit(tarea().id)">✕</button>

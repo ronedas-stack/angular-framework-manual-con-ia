@@ -1,0 +1,520 @@
+<h1>4. Utilización: una aplicación base</h1>
+<p class="lead">Ya sabemos crear un proyecto y mostrar datos. Ahora construiremos una aplicación pequeña pero completa —un <strong>gestor de tareas</strong>— con varias pantallas, componentes reutilizables, un servicio que guarda los datos y navegación entre páginas. Por el camino veremos cómo visualizar y comprobar los resultados.</p>
+
+<figure>
+  <img src="img/app-tareas.svg" alt="Ilustración de la aplicación Gestor de tareas: barra superior con enlaces Inicio, Tareas y Acerca de; formulario para añadir una tarea; lista de tareas con casillas y botón de eliminar; contador de tareas pendientes." width="760" height="420">
+  <figcaption>Figura 6. La aplicación que vamos a construir (ilustración).</figcaption>
+</figure>
+
+<h2>¿Cómo empezar a crear una aplicación base?</h2>
+<h3>1. Diseñar antes de programar</h3>
+<p>En Angular la interfaz se divide en <strong>componentes</strong>: piezas con su propia lógica, plantilla y estilos que se pueden anidar y reutilizar. Antes de escribir código conviene dibujar la pantalla y decidir qué piezas habrá:</p>
+<table>
+  <thead><tr><th>Pieza</th><th>Tipo</th><th>Responsabilidad</th></tr></thead>
+  <tbody>
+    <tr><td><code>App</code></td><td>Componente raíz</td><td>Barra de navegación y hueco donde se pintan las páginas.</td></tr>
+    <tr><td><code>Inicio</code>, <code>Acerca</code>, <code>NoEncontrada</code></td><td>Componentes «página»</td><td>Contenido de cada URL.</td></tr>
+    <tr><td><code>TareaLista</code></td><td>Componente «página»</td><td>Formulario para añadir y lista de tareas.</td></tr>
+    <tr><td><code>TareaItem</code></td><td>Componente reutilizable</td><td>Muestra <em>una</em> tarea; avisa al padre si se marca o se elimina.</td></tr>
+    <tr><td><code>TareaStore</code></td><td>Servicio</td><td>Guarda las tareas (estado) y las persiste en <code>localStorage</code>.</td></tr>
+    <tr><td><code>Tarea</code></td><td>Interfaz TypeScript</td><td>Define la forma de los datos de una tarea.</td></tr>
+  </tbody>
+</table>
+
+<h3>2. Crear el proyecto y generar las piezas con la CLI</h3>
+<p>En lugar de crear los ficheros a mano, usamos <code>ng generate</code> (abreviado <code>ng g</code>). La CLI crea los ficheros con la estructura y los nombres correctos:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng new gestor-tareas --style=css --ssr=false
+$ cd gestor-tareas
+
+# Modelo de datos y servicio
+$ ng generate interface tareas/tarea
+$ ng generate service tareas/tarea-store
+
+# Componentes
+$ ng generate component tareas/tarea-item
+$ ng generate component tareas/tarea-lista
+$ ng generate component paginas/inicio
+$ ng generate component paginas/acerca
+$ ng generate component paginas/no-encontrada</code></pre>
+<p>Cada <code>ng generate component</code> crea una carpeta con cuatro ficheros (por ejemplo <code>tarea-item.ts</code>, <code>tarea-item.html</code>, <code>tarea-item.css</code> y <code>tarea-item.spec.ts</code>). Al terminar, <code>src/app</code> queda así:</p>
+<pre data-lang="text" data-file="src/app/"><code>app.config.ts   app.routes.ts   app.ts   app.html   app.css
+paginas/
+  inicio/          inicio.ts, inicio.html, inicio.css
+  acerca/          acerca.ts, acerca.html, acerca.css
+  no-encontrada/   no-encontrada.ts, ...
+tareas/
+  tarea.ts         (interfaz)
+  tarea-store.ts   (servicio)
+  tarea-item/      tarea-item.ts, tarea-item.html, tarea-item.css
+  tarea-lista/     tarea-lista.ts, tarea-lista.html, tarea-lista.css</code></pre>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Truco: simular antes de crear</strong>
+  <p>Añade <code>--dry-run</code> a cualquier <code>ng generate</code> para ver qué ficheros crearía sin crearlos realmente.</p>
+</div>
+
+<h3>3. El modelo de datos</h3>
+<pre data-lang="ts" data-file="src/app/tareas/tarea.ts"><code>export interface Tarea &#123;
+  id: number;
+  titulo: string;
+  hecha: boolean;
+&#125;</code></pre>
+<p>Una <strong>interfaz</strong> no genera código JavaScript: solo sirve para que TypeScript compruebe que todas las tareas tienen esas tres propiedades con esos tipos. Si escribes <code>tarea.titlo</code>, el editor lo marcará en rojo antes de ejecutar nada.</p>
+
+<h3>4. El servicio: un único lugar para los datos</h3>
+<p>Si cada componente guardara su propia copia de las tareas, sería muy difícil mantenerlas sincronizadas. Por eso el estado se centraliza en un <strong>servicio</strong>. Con <code>providedIn: 'root'</code>, Angular crea <strong>una sola instancia</strong> para toda la aplicación y se la entrega a quien la pida.</p>
+<pre data-lang="ts" data-file="src/app/tareas/tarea-store.ts"><code>import &#123; Injectable, computed, effect, signal &#125; from '&#64;angular/core';
+import &#123; Tarea &#125; from './tarea';
+
+const CLAVE = 'gestor-tareas';
+
+&#64;Injectable(&#123; providedIn: 'root' &#125;)
+export class TareaStore &#123;
+  // Estado privado: solo el servicio puede modificarlo
+  private readonly _tareas = signal&lt;Tarea[]&gt;(this.cargar());
+
+  // Estado público de solo lectura y valores derivados
+  readonly tareas = this._tareas.asReadonly();
+  readonly pendientes = computed(() =&gt; this._tareas().filter(t =&gt; !t.hecha).length);
+
+  constructor() &#123;
+    // Cada vez que cambian las tareas, se guardan en el navegador
+    effect(() =&gt; localStorage.setItem(CLAVE, JSON.stringify(this._tareas())));
+  &#125;
+
+  agregar(titulo: string): void &#123;
+    const texto = titulo.trim();
+    if (!texto) return;
+    this._tareas.update(lista =&gt; [...lista, &#123; id: Date.now(), titulo: texto, hecha: false &#125;]);
+  &#125;
+
+  alternar(id: number): void &#123;
+    this._tareas.update(lista =&gt;
+      lista.map(t =&gt; (t.id === id ? &#123; ...t, hecha: !t.hecha &#125; : t))
+    );
+  &#125;
+
+  eliminar(id: number): void &#123;
+    this._tareas.update(lista =&gt; lista.filter(t =&gt; t.id !== id));
+  &#125;
+
+  private cargar(): Tarea[] &#123;
+    try &#123;
+      return JSON.parse(localStorage.getItem(CLAVE) ?? '[]');
+    &#125; catch &#123;
+      return [];
+    &#125;
+  &#125;
+&#125;</code></pre>
+<ul>
+  <li><code>computed()</code> crea una señal <strong>derivada</strong>: <code>pendientes</code> se recalcula sola cuando cambia <code>_tareas</code>.</li>
+  <li><code>effect()</code> ejecuta un efecto secundario (guardar en <code>localStorage</code>) cada vez que cambian las señales que lee.</li>
+  <li>Las actualizaciones crean <strong>arrays nuevos</strong> (<code>[...lista, nueva]</code>, <code>map</code>, <code>filter</code>) en lugar de modificar el existente. Así Angular detecta el cambio de forma fiable.</li>
+</ul>
+
+<h3>5. Un componente reutilizable: <code>TareaItem</code></h3>
+<p>Este componente no sabe nada del servicio: recibe una tarea desde su componente padre (<strong>entrada</strong>) y le avisa cuando el usuario hace algo (<strong>salidas</strong>). Gracias a eso se podría reutilizar en otra pantalla.</p>
+<pre data-lang="ts" data-file="src/app/tareas/tarea-item/tarea-item.ts"><code>import &#123; Component, input, output &#125; from '&#64;angular/core';
+import &#123; Tarea &#125; from '../tarea';
+
+&#64;Component(&#123;
+  selector: 'app-tarea-item',
+  templateUrl: './tarea-item.html',
+  styleUrl: './tarea-item.css'
+&#125;)
+export class TareaItem &#123;
+  readonly tarea = input.required&lt;Tarea&gt;();   // dato que llega del padre
+  readonly alternar = output&lt;number&gt;();       // eventos que salen hacia el padre
+  readonly eliminar = output&lt;number&gt;();
+&#125;</code></pre>
+<pre data-lang="html" data-file="src/app/tareas/tarea-item/tarea-item.html"><code ngNonBindable>&lt;label [class.hecha]="tarea().hecha"&gt;
+  &lt;input type="checkbox"
+         [checked]="tarea().hecha"
+         (change)="alternar.emit(tarea().id)"&gt;
+  {{ tarea().titulo }}
+&lt;/label&gt;
+&lt;button type="button"
+        [attr.aria-label]="'Eliminar ' + tarea().titulo"
+        (click)="eliminar.emit(tarea().id)"&gt;✕&lt;/button&gt;</code></pre>
+<pre data-lang="css" data-file="src/app/tareas/tarea-item/tarea-item.css"><code>:host &#123;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: .5rem .75rem;
+  border-bottom: 1px solid #e2e8f0;
+&#125;
+.hecha &#123;
+  text-decoration: line-through;
+  color: #888;
+&#125;</code></pre>
+<p>El selector especial <code>:host</code> se refiere a la propia etiqueta <code>&lt;app-tarea-item&gt;</code>. Estos estilos <strong>solo afectan a este componente</strong>: aunque en otro sitio exista una clase <code>.hecha</code>, no se mezclan.</p>
+
+<h3>6. La página de tareas: <code>TareaLista</code></h3>
+<pre data-lang="ts" data-file="src/app/tareas/tarea-lista/tarea-lista.ts"><code>import &#123; Component, inject &#125; from '&#64;angular/core';
+import &#123; TareaStore &#125; from '../tarea-store';
+import &#123; TareaItem &#125; from '../tarea-item/tarea-item';
+
+&#64;Component(&#123;
+  selector: 'app-tarea-lista',
+  imports: [TareaItem],
+  templateUrl: './tarea-lista.html',
+  styleUrl: './tarea-lista.css'
+&#125;)
+export class TareaLista &#123;
+  protected readonly store = inject(TareaStore);
+
+  protected anadir(evento: Event, campo: HTMLInputElement): void &#123;
+    evento.preventDefault();          // evita que el formulario recargue la página
+    this.store.agregar(campo.value);
+    campo.value = '';
+    campo.focus();
+  &#125;
+&#125;</code></pre>
+<pre data-lang="html" data-file="src/app/tareas/tarea-lista/tarea-lista.html"><code ngNonBindable>&lt;h2&gt;Mis tareas&lt;/h2&gt;
+
+&lt;form class="nueva" (submit)="anadir($event, campo)"&gt;
+  &lt;input #campo placeholder="¿Qué tienes que hacer?" aria-label="Nueva tarea" required&gt;
+  &lt;button type="submit"&gt;Añadir&lt;/button&gt;
+&lt;/form&gt;
+
+&#64;if (store.pendientes() &gt; 0) &#123;
+  &lt;p&gt;Te quedan &lt;strong&gt;{{ store.pendientes() }}&lt;/strong&gt; tareas pendientes.&lt;/p&gt;
+&#125; &#64;else &#123;
+  &lt;p&gt;¡Todo hecho! 🎉&lt;/p&gt;
+&#125;
+
+&lt;ul class="lista"&gt;
+  &#64;for (tarea of store.tareas(); track tarea.id) &#123;
+    &lt;li&gt;
+      &lt;app-tarea-item
+        [tarea]="tarea"
+        (alternar)="store.alternar($event)"
+        (eliminar)="store.eliminar($event)" /&gt;
+    &lt;/li&gt;
+  &#125; &#64;empty &#123;
+    &lt;li class="vacia"&gt;No hay tareas. ¡Añade la primera!&lt;/li&gt;
+  &#125;
+&lt;/ul&gt;</code></pre>
+<ul>
+  <li><code>inject(TareaStore)</code> pide a Angular la instancia del servicio (<strong>inyección de dependencias</strong>).</li>
+  <li>Para usar <code>&lt;app-tarea-item&gt;</code> en la plantilla hay que añadir <code>TareaItem</code> al array <code>imports</code> del componente.</li>
+  <li><code>&#64;if</code> / <code>&#64;else</code> muestran un bloque u otro según una condición; <code>&#64;for</code> repite un bloque por cada elemento y <code>&#64;empty</code> se muestra si la lista está vacía. <code>track tarea.id</code> le dice a Angular cómo identificar cada elemento para no repintar la lista entera.</li>
+  <li><code>[tarea]="tarea"</code> pasa el dato al hijo; <code>(alternar)="…"</code> escucha su salida, y <code>$event</code> contiene el valor emitido (el <code>id</code>).</li>
+</ul>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: «'app-tarea-item' is not a known element»</strong>
+  <p>Has usado la etiqueta en la plantilla pero no has añadido el componente al array <code>imports</code>. Añade <code>TareaItem</code> a <code>imports: [TareaItem]</code> e impórtalo arriba del fichero.</p>
+</div>
+
+<h3>7. Las páginas sencillas</h3>
+<pre data-lang="html" data-file="src/app/paginas/inicio/inicio.html"><code>&lt;h2&gt;Bienvenido al gestor de tareas&lt;/h2&gt;
+&lt;p&gt;Una aplicación de ejemplo para aprender Angular.&lt;/p&gt;
+&lt;a routerLink="/tareas" class="boton"&gt;Ver mis tareas →&lt;/a&gt;</code></pre>
+<pre data-lang="ts" data-file="src/app/paginas/inicio/inicio.ts"><code>import &#123; Component &#125; from '&#64;angular/core';
+import &#123; RouterLink &#125; from '&#64;angular/router';
+
+&#64;Component(&#123;
+  selector: 'app-inicio',
+  imports: [RouterLink],
+  templateUrl: './inicio.html',
+  styleUrl: './inicio.css'
+&#125;)
+export class Inicio &#123;&#125;</code></pre>
+<p><code>Acerca</code> y <code>NoEncontrada</code> se dejan como las genera la CLI, cambiando solo el texto de su plantilla.</p>
+
+<h3>8. Las rutas: qué componente se ve en cada URL</h3>
+<pre data-lang="ts" data-file="src/app/app.routes.ts"><code>import &#123; Routes &#125; from '&#64;angular/router';
+import &#123; Inicio &#125; from './paginas/inicio/inicio';
+import &#123; NoEncontrada &#125; from './paginas/no-encontrada/no-encontrada';
+
+export const routes: Routes = [
+  &#123; path: '', component: Inicio, title: 'Inicio · Gestor de tareas' &#125;,
+  &#123;
+    path: 'tareas',
+    title: 'Mis tareas',
+    loadComponent: () =&gt; import('./tareas/tarea-lista/tarea-lista').then(m =&gt; m.TareaLista)
+  &#125;,
+  &#123;
+    path: 'acerca',
+    title: 'Acerca de',
+    loadComponent: () =&gt; import('./paginas/acerca/acerca').then(m =&gt; m.Acerca)
+  &#125;,
+  &#123; path: '**', component: NoEncontrada, title: 'Página no encontrada' &#125;
+];</code></pre>
+<p><code>loadComponent</code> hace una <strong>carga diferida</strong> (<em>lazy loading</em>): el código de esa página se descarga solo cuando el usuario navega a ella, y la carga inicial es más ligera. La ruta <code>'**'</code> captura cualquier URL desconocida y debe ir siempre la última. Las rutas ya están registradas en <code>app.config.ts</code> mediante <code>provideRouter(routes)</code>, que generó la CLI.</p>
+
+<h3>9. El componente raíz: menú y hueco para las páginas</h3>
+<pre data-lang="ts" data-file="src/app/app.ts"><code>import &#123; Component, inject &#125; from '&#64;angular/core';
+import &#123; RouterLink, RouterLinkActive, RouterOutlet &#125; from '&#64;angular/router';
+import &#123; TareaStore &#125; from './tareas/tarea-store';
+
+&#64;Component(&#123;
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+&#125;)
+export class App &#123;
+  protected readonly store = inject(TareaStore);
+&#125;</code></pre>
+<pre data-lang="html" data-file="src/app/app.html"><code ngNonBindable>&lt;header class="barra"&gt;
+  &lt;span class="logo"&gt;✔ Gestor de tareas&lt;/span&gt;
+  &lt;nav&gt;
+    &lt;a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="&#123; exact: true &#125;"&gt;Inicio&lt;/a&gt;
+    &lt;a routerLink="/tareas" routerLinkActive="activo"&gt;
+      Tareas &lt;span class="insignia"&gt;{{ store.pendientes() }}&lt;/span&gt;
+    &lt;/a&gt;
+    &lt;a routerLink="/acerca" routerLinkActive="activo"&gt;Acerca de&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main class="contenedor"&gt;
+  &lt;router-outlet /&gt;
+&lt;/main&gt;</code></pre>
+<p><code>&lt;router-outlet /&gt;</code> es el hueco donde el enrutador pinta el componente de la URL actual. <code>routerLink</code> sustituye a <code>href</code>: navega <strong>sin recargar la página</strong>. Como el contador de la barra y la lista usan el <strong>mismo servicio</strong>, al marcar una tarea el número de la barra cambia al instante.</p>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: usar <code>href</code> en lugar de <code>routerLink</code></strong>
+  <p>Con <code>&lt;a href="/tareas"&gt;</code> el enlace funciona, pero el navegador recarga toda la aplicación y se pierde el estado en memoria. Dentro de la aplicación usa siempre <code>routerLink</code>.</p>
+</div>
+<p>El código completo de la carpeta <code>src/</code> (incluidos los CSS) está en la carpeta <code>ejemplo/</code> del <a href="https://github.com/ronedas-stack/angular-framework-manual/tree/main/ejemplo">repositorio del tutorial</a>. Para probarlo, crea un proyecto con <code>ng new</code> y sustituye su carpeta <code>src/</code> por la del ejemplo.</p>
+
+<h2>Pruébala aquí: el gestor de tareas en vivo</h2>
+<p>El recuadro siguiente no es una captura: es el componente <code>GestorDemo</code> de esta misma aplicación Angular, colocado en la página con la etiqueta <code>&lt;app-gestor-demo /&gt;</code>. Añade tareas, márcalas como hechas, edítalas (con el lápiz o con doble clic), fíltralas o bórralas; si recargas la página, siguen ahí porque se guardan en <code>localStorage</code>.</p>
+<div class="demo-angular">
+  <div class="demo-cabecera"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i> Componente de Angular <span class="chip">signals · &#64;if · &#64;for</span></div>
+  <app-gestor-demo />
+</div>
+<p>Es una versión reducida de la aplicación de este apartado, con todo en un solo componente. Aun así, usa las mismas piezas:</p>
+<ul>
+  <li><strong>Señales</strong>: <code>tareas = signal(...)</code> guarda el estado y <code>pendientes = computed(...)</code> se recalcula sola cuando cambia la lista.</li>
+  <li><strong>Filtro y edición</strong>: <code>filtro = signal(...)</code> y <code>visibles = computed(...)</code> muestran solo las tareas del filtro elegido; <code>editando = signal(...)</code> guarda qué tarea se está editando, y <code>(keydown.enter)</code> / <code>(keydown.escape)</code> guardan o cancelan el cambio.</li>
+  <li><strong>Efecto</strong>: <code>effect(...)</code> guarda la lista en el navegador cada vez que cambia.</li>
+  <li><strong>Plantilla</strong>: control de flujo con <code>&#64;if</code>, <code>&#64;for</code> y <code>&#64;empty</code>, interpolación <code ngNonBindable>{{ }}</code>, enlaces de propiedad (<code>[checked]</code>, <code>[class.hecha]</code>) y de evento (<code>(submit)</code>, <code>(click)</code>).</li>
+  <li><strong>Variable de plantilla</strong>: <code>#campo</code> da acceso al <code>&lt;input&gt;</code> desde el método <code>anadir()</code>.</li>
+</ul>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Un componente dentro de otro</strong>
+  <p>Para mostrarlo, el componente de esta página añade <code>GestorDemo</code> a su lista <code>imports</code> y escribe su selector en la plantilla, igual que <code>TareaLista</code> usa <code>&lt;app-tarea-item&gt;</code>. Como toda la web se compila con <code>ng build</code>, la plantilla se traduce a JavaScript antes de publicarla (compilación AOT, <a routerLink="/funcionamiento">apartado 5</a>).</p>
+</div>
+<pre data-lang="ts" data-file="src/app/demo/gestor-demo/gestor-demo.ts"><code>import &#123; Component, ElementRef, computed, effect, inject, signal &#125; from '&#64;angular/core';
+
+interface Tarea &#123;
+  id: number;
+  titulo: string;
+  hecha: boolean;
+&#125;
+
+type Filtro = 'todas' | 'pendientes' | 'hechas';
+
+const CLAVE = 'angular-framework-manual-demo';
+const EJEMPLO: Tarea[] = [
+  &#123; id: 1, titulo: 'Instalar Node.js y Angular CLI', hecha: true &#125;,
+  &#123; id: 2, titulo: 'Crear el proyecto con ng new', hecha: false &#125;,
+  &#123; id: 3, titulo: 'Publicar en GitHub Pages', hecha: false &#125;
+];
+
+/** Versión reducida del «Gestor de tareas» del apartado 4 */
+&#64;Component(&#123;
+  selector: 'app-gestor-demo',
+  templateUrl: './gestor-demo.html',
+  styleUrl: './gestor-demo.css'
+&#125;)
+export class GestorDemo &#123;
+  private readonly host = inject&lt;ElementRef&lt;HTMLElement&gt;&gt;(ElementRef);
+
+  // Estado: señales con la lista, el filtro activo y la tarea que se está editando
+  protected readonly tareas = signal&lt;Tarea[]&gt;(cargar());
+  protected readonly filtro = signal&lt;Filtro&gt;('todas');
+  protected readonly editando = signal&lt;number | null&gt;(null);
+  protected readonly filtros: &#123; valor: Filtro; texto: string &#125;[] = [
+    &#123; valor: 'todas', texto: 'Todas' &#125;,
+    &#123; valor: 'pendientes', texto: 'Pendientes' &#125;,
+    &#123; valor: 'hechas', texto: 'Hechas' &#125;
+  ];
+
+  // Valores derivados: se recalculan solo cuando cambian las señales de las que dependen
+  protected readonly pendientes = computed(() =&gt; this.tareas().filter((t) =&gt; !t.hecha).length);
+  protected readonly visibles = computed(() =&gt; &#123;
+    const filtro = this.filtro();
+    return this.tareas().filter((t) =&gt; filtro === 'todas' || (filtro === 'hechas') === t.hecha);
+  &#125;);
+
+  constructor() &#123;
+    // Efecto: cada vez que cambian las tareas, se guardan en el navegador
+    effect(() =&gt; &#123;
+      try &#123;
+        localStorage.setItem(CLAVE, JSON.stringify(this.tareas()));
+      &#125; catch &#123;
+        // Navegación privada: la demo funciona, pero no se guarda
+      &#125;
+    &#125;);
+  &#125;
+
+  protected anadir(evento: Event, campo: HTMLInputElement): void &#123;
+    evento.preventDefault();
+    const texto = campo.value.trim();
+    if (!texto) return;
+    this.tareas.update((lista) =&gt; [...lista, &#123; id: Date.now(), titulo: texto, hecha: false &#125;]);
+    campo.value = '';
+    campo.focus();
+  &#125;
+
+  protected alternar(id: number): void &#123;
+    this.tareas.update((lista) =&gt; lista.map((t) =&gt; (t.id === id ? &#123; ...t, hecha: !t.hecha &#125; : t)));
+  &#125;
+
+  protected eliminar(id: number): void &#123;
+    this.tareas.update((lista) =&gt; lista.filter((t) =&gt; t.id !== id));
+  &#125;
+
+  protected editar(id: number): void &#123;
+    this.editando.set(id);
+    // Cuando Angular haya pintado el campo de edición, se le pone el foco
+    setTimeout(() =&gt; this.host.nativeElement.querySelector&lt;HTMLInputElement&gt;('.edicion')?.focus());
+  &#125;
+
+  protected guardar(id: number, campo: HTMLInputElement): void &#123;
+    if (this.editando() !== id) return; // ya se guardó o se canceló (evita el doble guardado del blur)
+    const texto = campo.value.trim();
+    if (texto) &#123;
+      this.tareas.update((lista) =&gt; lista.map((t) =&gt; (t.id === id ? &#123; ...t, titulo: texto &#125; : t)));
+    &#125;
+    this.editando.set(null);
+  &#125;
+
+  protected cancelar(): void &#123;
+    this.editando.set(null);
+  &#125;
+
+  protected restaurar(): void &#123;
+    this.tareas.set(EJEMPLO);
+    this.filtro.set('todas');
+    this.editando.set(null);
+  &#125;
+&#125;
+
+function cargar(): Tarea[] &#123;
+  try &#123;
+    const guardado = localStorage.getItem(CLAVE);
+    return guardado ? (JSON.parse(guardado) as Tarea[]) : EJEMPLO;
+  &#125; catch &#123;
+    return EJEMPLO;
+  &#125;
+&#125;</code></pre>
+<pre data-lang="html" data-file="src/app/demo/gestor-demo/gestor-demo.html"><code ngNonBindable>&lt;div class="barra"&gt;
+  &lt;span&gt;&lt;i class="bi bi-check2-square" aria-hidden="true"&gt;&lt;/i&gt; Gestor de tareas&lt;/span&gt;
+  &lt;span class="insignia" title="Tareas pendientes"&gt;{{ pendientes() }}&lt;/span&gt;
+&lt;/div&gt;
+
+&lt;form class="nueva" (submit)="anadir($event, campo)"&gt;
+  &lt;input #campo placeholder="¿Qué tienes que hacer?" aria-label="Nueva tarea"&gt;
+  &lt;button type="submit"&gt;&lt;i class="bi bi-plus-lg" aria-hidden="true"&gt;&lt;/i&gt; Añadir&lt;/button&gt;
+&lt;/form&gt;
+
+&#64;if (pendientes() &gt; 0) &#123;
+  &lt;p class="resumen"&gt;Te quedan &lt;strong&gt;{{ pendientes() }}&lt;/strong&gt; tareas pendientes.&lt;/p&gt;
+&#125; &#64;else &#123;
+  &lt;p class="resumen"&gt;¡Todo hecho! 🎉&lt;/p&gt;
+&#125;
+
+&lt;div class="filtros" role="group" aria-label="Filtrar tareas"&gt;
+  &#64;for (f of filtros; track f.valor) &#123;
+    &lt;button type="button" [class.activo]="filtro() === f.valor" [attr.aria-pressed]="filtro() === f.valor"
+            (click)="filtro.set(f.valor)"&gt;{{ f.texto }}&lt;/button&gt;
+  &#125;
+&lt;/div&gt;
+
+&lt;ul class="lista"&gt;
+  &#64;for (tarea of visibles(); track tarea.id) &#123;
+    &lt;li [class.hecha]="tarea.hecha"&gt;
+      &lt;input type="checkbox" [checked]="tarea.hecha" (change)="alternar(tarea.id)"
+             [attr.aria-label]="'Marcar como hecha: ' + tarea.titulo"&gt;
+      &#64;if (editando() === tarea.id) &#123;
+        &lt;input #edicion class="edicion" [value]="tarea.titulo" aria-label="Editar tarea"
+               (keydown.enter)="guardar(tarea.id, edicion)" (keydown.escape)="cancelar()"
+               (blur)="guardar(tarea.id, edicion)"&gt;
+      &#125; &#64;else &#123;
+        &lt;span class="titulo" (dblclick)="editar(tarea.id)"&gt;{{ tarea.titulo }}&lt;/span&gt;
+        &lt;button type="button" class="accion" [attr.aria-label]="'Editar ' + tarea.titulo"
+                (click)="editar(tarea.id)"&gt;
+          &lt;i class="bi bi-pencil" aria-hidden="true"&gt;&lt;/i&gt;
+        &lt;/button&gt;
+      &#125;
+      &lt;button type="button" class="accion borrar" [attr.aria-label]="'Eliminar ' + tarea.titulo"
+              (click)="eliminar(tarea.id)"&gt;
+        &lt;i class="bi bi-x-lg" aria-hidden="true"&gt;&lt;/i&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+  &#125; &#64;empty &#123;
+    &lt;li class="vacia"&gt;
+      &#64;if (tareas().length === 0) &#123; No hay tareas. ¡Añade la primera! &#125; &#64;else &#123; No hay tareas en este filtro. &#125;
+    &lt;/li&gt;
+  &#125;
+&lt;/ul&gt;
+
+&lt;button type="button" class="restaurar" (click)="restaurar()"&gt;
+  &lt;i class="bi bi-arrow-counterclockwise" aria-hidden="true"&gt;&lt;/i&gt; Restaurar ejemplo
+&lt;/button&gt;</code></pre>
+
+<h2>¿Cómo visualizar los resultados de la ejecución?</h2>
+<h3>En desarrollo: <code>ng serve</code></h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng serve -o</code></pre>
+<p>Abre <code>http://localhost:4200/</code>, añade tareas, márcalas y recarga la página: siguen ahí porque se guardan en <code>localStorage</code>. Prueba también una URL inventada, como <code>/no-existe</code>, para ver la página de error.</p>
+
+<h3>Dónde mirar cuando algo falla</h3>
+<table>
+  <thead><tr><th>Herramienta</th><th>Qué muestra</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Terminal de <code>ng serve</code></strong></td><td>Errores de compilación de TypeScript y de plantillas, con fichero y línea (por ejemplo <code>NG8001</code> o <code>TS2339</code>).</td></tr>
+    <tr><td><strong>Superposición en el navegador</strong></td><td>Si la compilación falla, el servidor muestra el mismo error encima de la página.</td></tr>
+    <tr><td><strong>Consola de DevTools</strong> (<kbd>F12</kbd>)</td><td>Errores en tiempo de ejecución y los <code>console.log()</code> que pongas en tu código.</td></tr>
+    <tr><td><strong>Pestaña Application</strong> de DevTools</td><td>Contenido de <code>localStorage</code> (clave <code>gestor-tareas</code>).</td></tr>
+    <tr><td><strong>Angular DevTools</strong></td><td>Árbol de componentes, valores de sus entradas y señales, y un perfilador de rendimiento.</td></tr>
+  </tbody>
+</table>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Los códigos de error ayudan</strong>
+  <p>Los errores de Angular tienen un código como <code>NG0100</code> o <code>NG8001</code>. Busca ese código en <a href="https://angular.dev/errors">angular.dev/errors</a> para leer la explicación oficial y la solución.</p>
+</div>
+
+<h3>Pruebas automáticas: <code>ng test</code></h3>
+<p>Cada componente generado trae un fichero <code>.spec.ts</code> con una prueba mínima. <code>ng test</code> las ejecuta todas (en los proyectos nuevos, con el ejecutor Vitest) y muestra el resultado en la terminal. Es buena costumbre ejecutarlo antes de cada entrega.</p>
+
+<h3>Versión de producción: <code>ng build</code></h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng build</code></pre>
+<p>Compila en modo producción (código minimizado, sin herramientas de depuración) y deja el resultado en <code>dist/gestor-tareas/browser/</code>: un <code>index.html</code>, varios ficheros <code>.js</code> y un <code>.css</code> con un código (<em>hash</em>) en el nombre. Para probarlo hace falta un servidor web:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ npx http-server dist/gestor-tareas/browser -p 8080</code></pre>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: abrir <code>dist/…/index.html</code> con doble clic</strong>
+  <p>La página sale en blanco y la consola muestra errores de CORS o «Failed to load module script». Las aplicaciones Angular usan módulos JavaScript y no funcionan con <code>file://</code>: hay que servirlas siempre con un servidor web.</p>
+</div>
+
+<h3>Publicar en GitHub Pages</h3>
+<figure>
+  <img src="img/build-deploy.svg" alt="Esquema de despliegue: ng build genera la carpeta dist con index.html, JS y CSS; esos ficheros se suben a la rama gh-pages de GitHub; GitHub Pages los publica en usuario.github.io/repositorio." width="820" height="250">
+  <figcaption>Figura 7. Del código fuente a una URL pública.</figcaption>
+</figure>
+<p>GitHub Pages publica un repositorio en <code>https://USUARIO.github.io/REPOSITORIO/</code>. Fíjate en que la aplicación <strong>no está en la raíz del dominio</strong>, sino en la subcarpeta <code>/REPOSITORIO/</code>. Por eso hay que compilar indicando esa ruta base:</p>
+<pre data-lang="bash" data-file="Opción A: a mano"><code>$ ng build --base-href /gestor-tareas/
+# Copiar index.html como 404.html para que funcionen las rutas al recargar
+$ cp dist/gestor-tareas/browser/index.html dist/gestor-tareas/browser/404.html
+# Subir el contenido de dist/gestor-tareas/browser a la rama gh-pages</code></pre>
+<pre data-lang="bash" data-file="Opción B: con angular-cli-ghpages (recomendada)"><code>$ ng add angular-cli-ghpages
+$ ng deploy --base-href=/gestor-tareas/</code></pre>
+<p>Con la opción B, <code>ng deploy</code> compila, sube el resultado a la rama <code>gh-pages</code> y añade los ficheros auxiliares. Después, en GitHub, ve a <em>Settings → Pages</em> y elige la rama <code>gh-pages</code> como origen.</p>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: página en blanco en GitHub Pages con errores 404 en la consola</strong>
+  <p>Casi siempre es el <code>--base-href</code>: sin él, el navegador busca los ficheros en <code>USUARIO.github.io/main-XXXX.js</code> en lugar de <code>USUARIO.github.io/gestor-tareas/main-XXXX.js</code>. Recuerda las dos barras: <code>/gestor-tareas/</code>.</p>
+</div>
+
+<h2>Resumen de comandos de la CLI</h2>
+<table>
+  <thead><tr><th>Comando</th><th>Abreviatura</th><th>Uso</th></tr></thead>
+  <tbody>
+    <tr><td><code>ng new &lt;nombre&gt;</code></td><td>—</td><td>Crear un proyecto.</td></tr>
+    <tr><td><code>ng serve</code></td><td><code>ng s</code></td><td>Servidor de desarrollo con recarga automática.</td></tr>
+    <tr><td><code>ng generate component &lt;ruta&gt;</code></td><td><code>ng g c</code></td><td>Crear un componente.</td></tr>
+    <tr><td><code>ng generate service &lt;ruta&gt;</code></td><td><code>ng g s</code></td><td>Crear un servicio.</td></tr>
+    <tr><td><code>ng generate interface &lt;ruta&gt;</code></td><td><code>ng g i</code></td><td>Crear una interfaz.</td></tr>
+    <tr><td><code>ng build</code></td><td><code>ng b</code></td><td>Compilar para producción en <code>dist/</code>.</td></tr>
+    <tr><td><code>ng test</code></td><td><code>ng t</code></td><td>Ejecutar las pruebas unitarias.</td></tr>
+    <tr><td><code>ng add &lt;paquete&gt;</code></td><td>—</td><td>Instalar y configurar una librería.</td></tr>
+    <tr><td><code>ng update</code></td><td>—</td><td>Actualizar Angular y migrar el código.</td></tr>
+    <tr><td><code>ng deploy</code></td><td>—</td><td>Publicar (requiere un paquete de despliegue).</td></tr>
+  </tbody>
+</table>
+<div class="ejercicio"><strong><i class="bi bi-pencil-square" aria-hidden="true"></i> Prueba tú</strong>
+  <p>Añade al servicio un método <code>limpiarHechas()</code> que elimine todas las tareas completadas, y un botón en <code>TareaLista</code> que lo llame. Muestra el botón solo si hay alguna tarea hecha (pista: otra señal <code>computed</code>).</p>
+</div>

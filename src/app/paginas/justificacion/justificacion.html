@@ -1,0 +1,128 @@
+<h1>1. Justificación del framework</h1>
+<p class="lead">Antes de instalar nada conviene saber qué problema resuelve Angular, en qué tipo de proyectos se usa y qué necesitas saber para sacarle partido.</p>
+
+<h2>¿Qué es Angular?</h2>
+<p><strong>Angular</strong> es un <em>framework</em> de código abierto (licencia MIT) para construir aplicaciones web que se ejecutan en el navegador. Lo desarrolla y mantiene un equipo de Google junto con la comunidad, y su documentación oficial está en <a href="https://angular.dev">angular.dev</a>.</p>
+<p>Un <em>framework</em> es más que una librería: no solo te da funciones que puedes llamar, sino que propone <strong>una forma de organizar todo el proyecto</strong> (carpetas, ficheros, convenciones de nombres, herramientas de compilación y de pruebas). Tú escribes las piezas y el framework se encarga de unirlas y de ejecutarlas.</p>
+
+<h3>Un poco de historia: AngularJS no es Angular</h3>
+<p>En 2010 apareció <strong>AngularJS</strong> (versiones 1.x), escrito en JavaScript. En 2016 el equipo publicó <strong>Angular 2</strong>, una reescritura completa basada en TypeScript y en componentes que no es compatible con la anterior. Desde entonces el nombre «Angular» (sin «JS») se refiere a las versiones 2 en adelante. AngularJS dejó de tener soporte oficial en 2022, así que <strong>cualquier tutorial que hable de <code>ng-controller</code> o <code>$scope</code> está obsoleto</strong>.</p>
+<p>Angular sigue el versionado semántico (<code>mayor.menor.parche</code>). La versión mayor actual es la <strong>22</strong>, publicada en junio de 2026; la 21 está en fase de soporte a largo plazo (LTS). Cada versión mayor pasa por un periodo de soporte activo y otro de soporte a largo plazo (en el caso de la v22, hasta junio de 2028), por lo que conviene actualizar los proyectos con regularidad mediante <code>ng update</code>.</p>
+
+<h2>¿Para qué sirve?</h2>
+<p>Angular sirve para crear <strong>aplicaciones de una sola página</strong> (<em>Single Page Applications</em>, SPA). En una web tradicional, cada clic en un enlace pide al servidor una página HTML nueva y el navegador la vuelve a pintar entera. En una SPA, el navegador descarga una única página (<code>index.html</code>) y una aplicación JavaScript que, a partir de ese momento, <strong>cambia solo las partes de la pantalla que hacen falta</strong> y pide al servidor únicamente datos (normalmente en formato JSON). El resultado se parece más a una aplicación de escritorio: transiciones rápidas, sin recargas y con estado en memoria.</p>
+<p>Además, Angular es un framework «con pilas incluidas»: trae de serie la mayoría de las piezas que una aplicación grande acaba necesitando, todas mantenidas por el mismo equipo y versionadas a la vez:</p>
+<table>
+  <thead><tr><th>Pieza</th><th>Paquete</th><th>Para qué sirve</th></tr></thead>
+  <tbody>
+    <tr><td>Núcleo y componentes</td><td><code>&#64;angular/core</code></td><td>Componentes, plantillas, <em>signals</em>, inyección de dependencias.</td></tr>
+    <tr><td>Enrutador</td><td><code>&#64;angular/router</code></td><td>Navegar entre «páginas» sin recargar, con URLs reales.</td></tr>
+    <tr><td>Formularios</td><td><code>&#64;angular/forms</code></td><td>Formularios con validación (de plantilla, reactivos y, desde la v22, <em>Signal Forms</em> estables).</td></tr>
+    <tr><td>Cliente HTTP</td><td><code>&#64;angular/common/http</code></td><td>Llamar a APIs REST y tratar las respuestas.</td></tr>
+    <tr><td>CLI</td><td><code>&#64;angular/cli</code></td><td>Crear, generar, servir, probar, compilar y actualizar proyectos.</td></tr>
+    <tr><td>Renderizado en servidor</td><td><code>&#64;angular/ssr</code></td><td>SSR y prerenderizado (SSG) para mejorar SEO y tiempo de carga.</td></tr>
+    <tr><td>Componentes visuales</td><td><code>&#64;angular/material</code>, <code>&#64;angular/aria</code></td><td>Biblioteca de componentes Material y componentes accesibles sin estilos.</td></tr>
+  </tbody>
+</table>
+
+<h2>¿Qué aplicaciones tiene?</h2>
+<p>Angular destaca en proyectos <strong>medianos y grandes</strong>, con muchos formularios, muchas pantallas y equipos de varias personas que necesitan seguir las mismas convenciones. Algunos usos habituales:</p>
+<ul>
+  <li><strong>Aplicaciones empresariales e intranets</strong>: paneles de administración, ERP/CRM, gestión de pedidos, recursos humanos.</li>
+  <li><strong>Banca, seguros y administración pública</strong>: aplicaciones con mucha lógica de negocio y formularios complejos, donde se valora la estabilidad y el tipado de TypeScript.</li>
+  <li><strong>Cuadros de mando (<em>dashboards</em>)</strong> con gráficos y datos en tiempo real.</li>
+  <li><strong>Aplicaciones web progresivas (PWA)</strong> que funcionan sin conexión y se pueden «instalar» en el móvil.</li>
+  <li><strong>Aplicaciones móviles híbridas</strong> con Ionic y Capacitor, y <strong>de escritorio</strong> con Electron o Tauri, reutilizando el mismo código web.</li>
+  <li><strong>Sitios con buen posicionamiento SEO</strong> gracias al renderizado en servidor y al prerenderizado.</li>
+</ul>
+<p>Google utiliza Angular en muchos de sus productos internos y públicos, y es una tecnología habitual en las ofertas de empleo de consultoras y grandes empresas.</p>
+
+<h3>Angular frente a otras opciones</h3>
+<table>
+  <thead><tr><th></th><th>Angular</th><th>React</th><th>Vue</th><th>Next.js</th></tr></thead>
+  <tbody>
+    <tr><td>Tipo</td><td>Framework completo</td><td>Librería de interfaz</td><td>Framework progresivo</td><td>Framework sobre React</td></tr>
+    <tr><td>Lenguaje principal</td><td>TypeScript (obligatorio)</td><td>JavaScript / JSX (TS opcional)</td><td>JavaScript / SFC (TS opcional)</td><td>JavaScript / TS con React</td></tr>
+    <tr><td>Plantillas</td><td>HTML con sintaxis propia</td><td>JSX</td><td>HTML con directivas</td><td>JSX</td></tr>
+    <tr><td>Router, formularios, HTTP</td><td>Incluidos</td><td>Librerías externas</td><td>Oficiales, separados</td><td>Router incluido</td></tr>
+    <tr><td>Curva de aprendizaje</td><td>Media-alta</td><td>Media</td><td>Baja-media</td><td>Media</td></tr>
+    <tr><td>Mantenido por</td><td>Google</td><td>Meta</td><td>Comunidad (Evan You)</td><td>Vercel</td></tr>
+  </tbody>
+</table>
+<p>La gran diferencia es filosófica: React o Vue te dejan elegir cada pieza; Angular te da un camino ya decidido. Al principio parece más rígido, pero en un equipo grande se agradece que todos los proyectos se parezcan.</p>
+
+<h2>¿Sobre qué lenguajes se apoya?</h2>
+<figure>
+  <img src="img/lenguajes.svg" alt="Esquema de los lenguajes de Angular: TypeScript para la lógica, HTML para las plantillas y CSS para los estilos; el compilador los convierte en JavaScript que ejecuta el navegador." width="760" height="300">
+  <figcaption>Figura 1. Cada componente combina TypeScript, HTML y CSS; el compilador genera JavaScript para el navegador.</figcaption>
+</figure>
+<ul>
+  <li><strong>TypeScript</strong>: es el lenguaje principal. Es JavaScript con <em>tipos</em> (<code>string</code>, <code>number</code>, interfaces…) y decoradores como <code>&#64;Component</code>. El compilador detecta muchos errores antes de ejecutar el código. Angular 22 requiere TypeScript 6.0.</li>
+  <li><strong>HTML</strong>: las <em>plantillas</em> de los componentes son HTML ampliado con la sintaxis de Angular: <code ngNonBindable>{{ }}</code> para mostrar datos, <code>[propiedad]</code>, <code>(evento)</code> y bloques de control como <code>&#64;if</code> y <code>&#64;for</code>.</li>
+  <li><strong>CSS</strong>: los estilos de cada componente quedan aislados del resto. También se puede usar Sass (SCSS) o Less, que la CLI compila automáticamente.</li>
+  <li><strong>JavaScript</strong>: es lo que realmente ejecuta el navegador. Nunca se escribe directamente; lo produce el compilador a partir de TypeScript.</li>
+  <li><strong>RxJS</strong>: librería de programación reactiva (observables) que Angular usa en el cliente HTTP y el enrutador. Desde las versiones recientes, gran parte de la reactividad se hace con <em>signals</em>, más sencillas de aprender.</li>
+  <li><strong>JSON</strong>: los ficheros de configuración (<code>angular.json</code>, <code>package.json</code>, <code>tsconfig.json</code>).</li>
+</ul>
+
+<h2>¿Qué prerrequisitos necesita?</h2>
+<h3>Conocimientos previos</h3>
+<table>
+  <thead><tr><th>Conocimiento</th><th>Nivel recomendado</th><th>Por qué</th></tr></thead>
+  <tbody>
+    <tr><td>HTML y CSS</td><td>Básico-medio</td><td>Las plantillas y los estilos de los componentes son HTML y CSS.</td></tr>
+    <tr><td>JavaScript moderno (ES6+)</td><td>Medio</td><td>Clases, módulos (<code>import</code>/<code>export</code>), funciones flecha, arrays (<code>map</code>, <code>filter</code>), promesas.</td></tr>
+    <tr><td>TypeScript</td><td>Básico</td><td>Tipos, interfaces y decoradores. Se aprende sobre la marcha si dominas JS.</td></tr>
+    <tr><td>Terminal / línea de comandos</td><td>Básico</td><td>Toda la gestión del proyecto se hace con la CLI (<code>ng</code>) y <code>npm</code>.</td></tr>
+    <tr><td>Git y GitHub</td><td>Básico</td><td>Para versionar el código y publicarlo en GitHub Pages.</td></tr>
+  </tbody>
+</table>
+<h3>Software necesario</h3>
+<ul>
+  <li><strong>Node.js</strong> (versión compatible, ver apartado 2) y su gestor de paquetes <strong>npm</strong>, que se instala con él.</li>
+  <li><strong>Angular CLI</strong> (<code>&#64;angular/cli</code>), que se instala con npm.</li>
+  <li>Un <strong>editor de código</strong>. Se recomienda Visual Studio Code con la extensión <em>Angular Language Service</em>.</li>
+  <li>Un <strong>navegador moderno</strong> (Chrome, Edge, Firefox o Safari, en sus dos últimas versiones) y, opcionalmente, la extensión <em>Angular DevTools</em>.</li>
+  <li><strong>Git</strong>, si vas a versionar o publicar el proyecto.</li>
+</ul>
+
+<h2>¿Qué ha cambiado en las últimas versiones?</h2>
+<p>Angular publica una versión mayor cada seis meses (en mayo o junio, y en noviembre). Desde la versión 17, a finales de 2023, el framework se ha renovado tanto que buena parte de los tutoriales anteriores ya no sirve. Esta tabla resume los cambios para que sepas reconocer el Angular actual:</p>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Versión</th><th>Fecha</th><th>Novedades principales</th></tr></thead>
+  <tbody>
+    <tr><td><strong>17</strong></td><td>Noviembre de 2023</td><td>Bloques de control <code>&#64;if</code>, <code>&#64;for</code> y <code>&#64;switch</code>; vistas diferidas con <code>&#64;defer</code>; nueva web oficial <a href="https://angular.dev">angular.dev</a>; compilación con esbuild y Vite; proyectos <em>standalone</em> por defecto al usar <code>ng new</code>.</td></tr>
+    <tr><td><strong>18</strong></td><td>Mayo de 2024</td><td>Modo sin <code>zone.js</code> (<em>zoneless</em>) experimental; los bloques de control y <code>&#64;defer</code> pasan a estables; repetición de eventos (<em>event replay</em>) para SSR; variables de plantilla con <code>&#64;let</code> (versión 18.1).</td></tr>
+    <tr><td><strong>19</strong></td><td>Noviembre de 2024</td><td>Todos los componentes son <em>standalone</em> por defecto (ya no hace falta escribir <code>standalone: true</code>); modo de renderizado por ruta (SSR, SSG o CSR); hidratación incremental en vista previa; nuevas APIs <code>linkedSignal</code> y <code>resource</code>; recarga en caliente de los estilos.</td></tr>
+    <tr><td><strong>20</strong></td><td>Mayo de 2025</td><td>Las APIs de señales son estables (<code>effect</code>, <code>linkedSignal</code>, <code>toSignal</code>); hidratación incremental y renderizado por ruta estables; modo <em>zoneless</em> estable desde la versión 20.2; nueva guía de estilo con nombres de fichero sin sufijo (<code>app.ts</code> en lugar de <code>app.component.ts</code>).</td></tr>
+    <tr><td><strong>21</strong></td><td>Noviembre de 2025</td><td>Las aplicaciones nuevas son <em>zoneless</em> por defecto y ya no incluyen <code>zone.js</code>; formularios basados en señales (<em>Signal Forms</em>) experimentales; Vitest sustituye a Karma y Jasmine para las pruebas; componentes accesibles sin estilos (<em>Angular Aria</em>) en vista previa.</td></tr>
+    <tr><td><strong>22</strong></td><td>Junio de 2026</td><td>Requiere TypeScript 6; los componentes usan la estrategia <code>OnPush</code> por defecto; <em>Signal Forms</em>, <code>resource()</code> / <code>httpResource()</code> y Angular Aria pasan a estables; nuevo decorador <code>&#64;Service()</code>; comprobación estricta de plantillas y peticiones HTTP con <code>fetch</code> por defecto; hidratación incremental por defecto en SSR.</td></tr>
+  </tbody>
+</table>
+</div>
+<h3>Qué mejoras aportan</h3>
+<ul class="check">
+  <li><strong>Menos código repetitivo.</strong> Ya no hacen falta módulos (<code>NgModule</code>): cada componente declara en <code>imports</code> lo que usa. Los servicios se pueden crear con <code>&#64;Service()</code>, la forma corta de <code>&#64;Injectable(&#123; providedIn: 'root' &#125;)</code>.</li>
+  <li><strong>Plantillas más legibles.</strong> <code>&#64;if</code> y <code>&#64;for</code> sustituyen a <code>*ngIf</code> y <code>*ngFor</code>, se leen como código normal y obligan a indicar <code>track</code>, lo que evita volver a pintar listas enteras.</li>
+  <li><strong>Reactividad más sencilla y rápida.</strong> Con las señales, Angular sabe exactamente qué dato ha cambiado. Junto con el modo <em>zoneless</em> y <code>OnPush</code>, solo se actualizan las partes de la pantalla afectadas, y la aplicación pesa menos al no incluir <code>zone.js</code>.</li>
+  <li><strong>Primeras cargas más rápidas.</strong> <code>&#64;defer</code> retrasa la descarga de lo que no se ve al principio, y el renderizado en servidor con hidratación incremental muestra la página antes de que llegue todo el JavaScript (<a routerLink="/funcionamiento">apartado 5</a>).</li>
+  <li><strong>Herramientas actuales.</strong> Compilaciones mucho más rápidas con esbuild y Vite, pruebas con Vitest, recarga en caliente y ayudas para asistentes de IA (servidor MCP y ficheros de buenas prácticas).</li>
+</ul>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Cómo reconocer un tutorial antiguo</strong>
+  <p>Si un tutorial usa <code>NgModule</code>, <code>*ngIf</code>, ficheros <code>app.component.ts</code>, <code>zone.js</code> en los <em>polyfills</em> o Karma para las pruebas, describe una versión anterior a las de esta tabla. Sus ideas siguen valiendo, pero el código que genera hoy la CLI es distinto.</p>
+</div>
+
+<h2>Ventajas e inconvenientes</h2>
+<table>
+  <thead><tr><th>Ventajas</th><th>Inconvenientes</th></tr></thead>
+  <tbody>
+    <tr><td>Todo incluido y coherente: router, formularios, HTTP, pruebas.</td><td>Curva de aprendizaje mayor que la de una librería: hay muchos conceptos nuevos.</td></tr>
+    <tr><td>TypeScript detecta errores al compilar y mejora el autocompletado.</td><td>Para una web pequeña o estática puede ser excesivo.</td></tr>
+    <tr><td>La CLI genera código con la misma estructura en todos los proyectos.</td><td>Evoluciona rápido: los tutoriales antiguos (módulos, <code>*ngIf</code>…) confunden.</td></tr>
+    <tr><td>Calendario de versiones predecible y herramienta de migración automática.</td><td>Sin SSR, una SPA es menos amigable para el SEO.</td></tr>
+  </tbody>
+</table>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Resumen</strong>
+  <p>Angular es un framework completo, basado en componentes y TypeScript, pensado para aplicaciones web grandes y mantenibles. Para empezar solo necesitas saber HTML, CSS y JavaScript, y tener instalado Node.js.</p>
+</div>

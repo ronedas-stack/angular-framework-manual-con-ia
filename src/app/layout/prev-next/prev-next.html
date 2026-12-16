@@ -1,0 +1,12 @@
+@if (navegacion.anterior(); as anterior) {
+  <a class="pn prev" [routerLink]="'/' + anterior.ruta">
+    <span><i class="bi bi-arrow-left" aria-hidden="true"></i> Anterior</span>{{ anterior.titulo }}
+  </a>
+} @else {
+  <span></span>
+}
+@if (navegacion.siguiente(); as siguiente) {
+  <a class="pn next" [routerLink]="'/' + siguiente.ruta">
+    <span>Siguiente <i class="bi bi-arrow-right" aria-hidden="true"></i></span>{{ siguiente.titulo }}
+  </a>
+}

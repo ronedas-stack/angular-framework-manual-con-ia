@@ -1,0 +1,10 @@
+import { Component } from '@angular/core';
+import { CopiarCodigo } from '../../compartido/copiar-codigo';
+import { EnlaceExterno } from '../../compartido/enlace-externo';
+
+@Component({
+  selector: 'app-instalacion',
+  imports: [CopiarCodigo, EnlaceExterno],
+  templateUrl: './instalacion.html'
+})
+export class Instalacion {}

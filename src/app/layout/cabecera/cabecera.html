@@ -1,0 +1,39 @@
+<a class="marca" routerLink="/">
+  <img src="img/icono.svg" alt="" width="40" height="40">
+  Tutorial de Angular
+</a>
+
+<div class="herramientas">
+  <div class="buscar" role="search">
+    <label class="sr-only" for="buscador">Buscar en el menú</label>
+    <input #campo id="buscador" type="search" placeholder="Buscar en el menú…" autocomplete="off"
+           (input)="buscar(campo.value)">
+  </div>
+  <button id="btn-tema" type="button" title="Cambiar tema claro/oscuro" (click)="tema.alternar()">
+    @if (tema.oscuro()) {
+      <i class="bi bi-sun-fill" aria-hidden="true"></i> Modo claro
+    } @else {
+      <i class="bi bi-moon-stars-fill" aria-hidden="true"></i> Modo oscuro
+    }
+  </button>
+</div>
+
+<div class="nav-menu">
+  <button class="menu-toggle" type="button" aria-controls="menu-lateral" aria-label="Abrir el menú"
+          [attr.aria-expanded]="abierto()" (click)="alternar()">
+    <i class="bi bi-grid-fill" aria-hidden="true"></i>
+  </button>
+  <nav class="menu" id="menu-lateral" aria-label="Apartados del tutorial" [class.abierto]="abierto()">
+    <ul>
+      @for (pagina of paginas(); track pagina.ruta) {
+        <li>
+          <a [routerLink]="'/' + pagina.ruta" routerLinkActive="activo"
+             [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page"
+             (click)="cerrar()">{{ pagina.titulo }}</a>
+        </li>
+      } @empty {
+        <li class="sin-resultados">Ningún apartado coincide.</li>
+      }
+    </ul>
+  </nav>
+</div>

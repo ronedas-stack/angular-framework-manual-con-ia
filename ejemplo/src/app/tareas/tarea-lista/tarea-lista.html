@@ -1,0 +1,25 @@
+<h2>Mis tareas</h2>
+
+<form class="nueva" (submit)="anadir($event, campo)">
+  <input #campo placeholder="¿Qué tienes que hacer?" aria-label="Nueva tarea" required>
+  <button type="submit">Añadir</button>
+</form>
+
+@if (store.pendientes() > 0) {
+  <p>Te quedan <strong>{{ store.pendientes() }}</strong> tareas pendientes.</p>
+} @else {
+  <p>¡Todo hecho! 🎉</p>
+}
+
+<ul class="lista">
+  @for (tarea of store.tareas(); track tarea.id) {
+    <li>
+      <app-tarea-item
+        [tarea]="tarea"
+        (alternar)="store.alternar($event)"
+        (eliminar)="store.eliminar($event)" />
+    </li>
+  } @empty {
+    <li class="vacia">No hay tareas. ¡Añade la primera!</li>
+  }
+</ul>

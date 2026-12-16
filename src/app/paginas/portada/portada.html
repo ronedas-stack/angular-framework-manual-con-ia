@@ -1,0 +1,52 @@
+<section class="hero">
+  <h1>Tutorial de Angular desde cero</h1>
+  <p>Guía práctica para instalar Angular, crear tu primera aplicación y entender cómo funciona el framework por dentro.</p>
+  @if (apartados.length > 0) {
+    <a class="boton-hero" [routerLink]="'/' + apartados[0].ruta"><i class="bi bi-play-fill" aria-hidden="true"></i> Empezar el tutorial</a>
+  }
+  <div class="ficha">
+    <div><b>Framework</b>Angular 22 (rama activa)</div>
+    <div><b>Lenguajes</b>TypeScript · HTML · CSS</div>
+    <div><b>Nivel</b>Inicial (sabes algo de HTML, CSS y JS)</div>
+  </div>
+</section>
+
+<h2>¿A quién va dirigido?</h2>
+<p>Este tutorial está pensado para estudiantes que ya conocen lo básico de <strong>HTML, CSS y JavaScript</strong> y quieren dar el salto a un <em>framework</em> profesional. No hace falta experiencia previa con Angular ni con TypeScript: los conceptos nuevos se explican la primera vez que aparecen y hay un <a routerLink="/glosario">glosario</a> con los términos más importantes.</p>
+<p>La idea es la misma que la de la guía <em>Aprende Next.js desde cero</em> de freeCodeCamp (Sanchez, 2021), que se ha tomado como referencia de formato: avanzar de lo más simple (instalar y mostrar un «Hola Mundo») a lo más completo (una aplicación con varias pantallas, componentes y servicios), explicando el porqué de cada paso.</p>
+
+<h2>Qué vas a aprender</h2>
+<ul class="check">
+  <li>Qué es Angular, para qué sirve y en qué se diferencia de otras opciones como React, Vue o Next.js.</li>
+  <li>Qué hay que instalar (Node.js, npm y Angular CLI), qué versiones son compatibles y cómo comprobarlas.</li>
+  <li>Cómo crear un proyecto, arrancarlo en <code>http://localhost:4200</code> y modificarlo para mostrar un «Hola Mundo».</li>
+
+  <li>Cómo construir una aplicación base con varias páginas, componentes reutilizables y un servicio de datos.</li>
+  <li>Cómo funciona Angular por dentro: componentes, plantillas, <em>signals</em>, inyección de dependencias y enrutado.</li>
+  <li>Qué ha mejorado en las últimas versiones de Angular y qué son el renderizado en servidor (SSR) y la generación estática (SSG).</li>
+  <li>Cómo compilar la aplicación y publicarla en GitHub Pages.</li>
+
+</ul>
+
+<h2>Contenido del tutorial</h2>
+<div class="tarjetas">
+  @for (pagina of apartados; track pagina.ruta) {
+    <a class="tarjeta" [routerLink]="'/' + pagina.ruta">
+      <b>{{ pagina.titulo }}</b>
+      <span>{{ pagina.resumen }}</span>
+    </a>
+  } @empty {
+    <p>Los apartados se irán publicando en las próximas entregas.</p>
+  }
+</div>
+
+<h2>Cómo leer este tutorial</h2>
+<p>Lo ideal es seguir los apartados en orden y con el ordenador delante, escribiendo los comandos y el código a mano en lugar de copiarlos: así se cometen (y se aprenden a resolver) los mismos errores que en un proyecto real. A lo largo del texto encontrarás estas cajas:</p>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Nota</strong><p>Información complementaria o una explicación más detallada.</p></div>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Atención</strong><p>Algo que conviene revisar para no tener problemas más adelante.</p></div>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente</strong><p>Un fallo típico de principiante, con su mensaje y su solución.</p></div>
+<div class="ejercicio"><strong><i class="bi bi-pencil-square" aria-hidden="true"></i> Prueba tú</strong><p>Un pequeño ejercicio para comprobar que has entendido el apartado.</p></div>
+<p>Los comandos que se escriben en la terminal aparecen precedidos de <code>$</code> (no hay que escribir el símbolo). Los bloques de código indican arriba el fichero al que pertenecen, por ejemplo <code>src/app/app.ts</code>.</p>
+
+<h2>Versiones utilizadas</h2>
+<p>El tutorial sigue la documentación oficial de <strong>Angular 22</strong> (versión activa, publicada el 3 de junio de 2026) y toma como entorno de referencia <strong>Node.js 26 LTS</strong> (también sirve la 24) y <strong>TypeScript 6.0</strong>. Angular 21 sigue con soporte a largo plazo (LTS) hasta junio de 2027 y casi todo lo que se explica aquí funciona igual en esa versión. En el <a routerLink="/instalacion">apartado 2</a> se detalla la tabla de compatibilidad.</p>

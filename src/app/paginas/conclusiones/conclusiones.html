@@ -1,0 +1,55 @@
+<h1>6. Conclusiones</h1>
+<p class="lead">Para terminar, repasamos qué cubre este tutorial y qué deja fuera, qué objetivos se han alcanzado y cuáles son los siguientes pasos razonables para seguir aprendiendo Angular.</p>
+
+<h2>Alcance del tutorial</h2>
+<p>El tutorial cubre el recorrido completo de un primer contacto con Angular: entender para qué sirve, preparar el entorno, crear y ejecutar un proyecto, construir una aplicación pequeña con varias pantallas y publicarla en Internet. Se ha priorizado la <strong>forma actual</strong> de trabajar con el framework (componentes independientes, señales, bloques <code>&#64;if</code>/<code>&#64;for</code>, aplicaciones <em>zoneless</em> y la guía de estilo de 2025), de modo que lo aprendido no quede obsoleto en la siguiente versión.</p>
+<table>
+  <thead><tr><th>Incluido en el tutorial</th><th>Fuera del alcance (siguiente nivel)</th></tr></thead>
+  <tbody>
+    <tr><td>Instalación, versiones, rutas y variables de entorno</td><td>Integración continua (GitHub Actions) y contenedores</td></tr>
+    <tr><td>Componentes, plantillas y enlace de datos</td><td>Directivas y <em>pipes</em> personalizados</td></tr>
+    <tr><td>Señales: <code>signal</code>, <code>computed</code>, <code>effect</code></td><td>Recursos asíncronos (<code>resource</code>, <code>httpResource</code>) y RxJS avanzado</td></tr>
+    <tr><td>Servicios e inyección de dependencias</td><td>Gestión de estado con librerías (NgRx, SignalStore)</td></tr>
+    <tr><td>Enrutado con carga diferida</td><td>Guardianes, <em>resolvers</em> y rutas anidadas complejas</td></tr>
+    <tr><td>Formulario sencillo sin librerías</td><td>Formularios reactivos y <em>Signal Forms</em> con validación</td></tr>
+    <tr><td><code>HttpClient</code> (introducción)</td><td>Interceptores, autenticación y manejo de errores HTTP</td></tr>
+    <tr><td>Pruebas con <code>ng test</code> (ejecución)</td><td>Escritura de pruebas unitarias y de extremo a extremo</td></tr>
+    <tr><td>Compilación y despliegue en GitHub Pages, e introducción a CSR, SSR, SSG e hidratación</td><td>Configurar y publicar una aplicación con SSR en un servidor Node.js</td></tr>
+  </tbody>
+</table>
+
+<h2>Objetivos conseguidos</h2>
+<p>Al terminar el tutorial, el lector debería ser capaz de:</p>
+<ul class="check">
+  <li>Explicar qué es Angular, para qué tipo de proyectos es adecuado y en qué lenguajes se apoya (apartado 1).</li>
+  <li>Instalar Node.js y Angular CLI en versiones compatibles, comprobar la instalación y resolver los errores de instalación más comunes (apartado 2).</li>
+  <li>Crear un proyecto, arrancar el servidor de desarrollo y modificar un componente para mostrar un «Hola Mundo» interactivo (apartado 3).</li>
+  <li>Construir una aplicación base con varios componentes, un servicio compartido, rutas y persistencia en el navegador, y depurarla con las herramientas del navegador (apartado 4).</li>
+  <li>Describir el funcionamiento interno: árbol de componentes, arranque, enlace de datos, señales, inyección de dependencias, compilación y formas de reutilizar el código desde otras aplicaciones (apartado 5).</li>
+  <li>Compilar la aplicación para producción y publicarla en GitHub Pages con la ruta base correcta (apartado 4).</li>
+</ul>
+<p>Estos resultados responden a las preguntas planteadas en el enunciado de la actividad: justificación, instalación, primeros pasos, utilización, funcionamiento y conclusiones.</p>
+
+<h2>Lo aprendido al elaborar el tutorial</h2>
+<p>Además de Angular, la propia elaboración del tutorial ha servido para practicar <strong>cómo se aprende una tecnología nueva</strong>:</p>
+<ul>
+  <li><strong>Ir a la fuente oficial y comprobar la versión.</strong> Angular ha cambiado mucho en las últimas versiones (módulos → componentes independientes, <code>*ngIf</code> → <code>&#64;if</code>, <code>zone.js</code> → <em>zoneless</em>, <code>app.component.ts</code> → <code>app.ts</code>). Muchos tutoriales de Internet siguen enseñando la forma antigua; la documentación de <a href="https://angular.dev">angular.dev</a> y la tabla de compatibilidad de versiones han sido la referencia principal.</li>
+  <li><strong>Aprender haciendo.</strong> Los conceptos se han introducido al necesitarlos (primero una señal para el saludo, después un servicio para compartir datos), en lugar de presentar toda la teoría al principio.</li>
+  <li><strong>Publicar pronto y corregir.</strong> El tutorial se ha entregado en tres versiones. Cada entrega ha servido para detectar y corregir errores reales de publicación web, documentados en el <a routerLink="/historial">historial de versiones</a>: rutas absolutas que fallan en GitHub Pages, enlaces que dependen de mayúsculas y minúsculas, etiquetas HTML sin escapar dentro del texto, falta de diseño adaptable o de accesibilidad.</li>
+</ul>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Una coincidencia útil</strong>
+  <p>El error más importante de la primera entrega (las rutas absolutas <code>/css/…</code> que no funcionaban en <code>usuario.github.io/angular-framework-manual/</code>) es exactamente el mismo problema que resuelve la opción <code>--base-href</code> de Angular al publicar en GitHub Pages. Cometerlo en el tutorial ha ayudado a entender por qué existe esa opción.</p>
+</div>
+
+<h2>Siguientes pasos</h2>
+<ol>
+  <li>Completar el tutorial interactivo oficial <em>Learn Angular</em> en <a href="https://angular.dev/tutorials">angular.dev/tutorials</a>.</li>
+  <li>Ampliar el gestor de tareas: editar el título de una tarea, filtrar por «pendientes / hechas» con una ruta con parámetro y añadir un formulario con validación.</li>
+  <li>Sustituir <code>localStorage</code> por una API real (por ejemplo, <code>json-server</code> en local) usando <code>HttpClient</code>.</li>
+  <li>Escribir pruebas unitarias para el servicio <code>TareaStore</code> con <code>ng test</code>.</li>
+  <li>Convertir esta web a generación estática (SSG) con <code>ng add &#64;angular/ssr</code> y <code>"outputMode": "static"</code>, como se explica en el <a routerLink="/funcionamiento">apartado 5</a>.</li>
+  <li>Añadir una biblioteca de componentes visuales (<code>ng add &#64;angular/material</code>) y comparar el resultado.</li>
+</ol>
+
+<h2>Valoración final</h2>
+<p>Angular exige más esfuerzo inicial que una librería como React o que JavaScript sin framework: hay que aprender TypeScript, la CLI y bastantes conceptos nuevos a la vez. A cambio, ofrece una estructura clara, herramientas muy completas y un código que se parece mucho de un proyecto a otro, lo que facilita el trabajo en equipo y el mantenimiento a largo plazo. Las incorporaciones recientes (señales, bloques de control, aplicaciones sin <code>zone.js</code>) han simplificado notablemente el framework y lo han hecho más accesible para quien empieza. Con lo visto en este tutorial se tiene una base sólida para abordar proyectos reales y seguir profundizando con la documentación oficial.</p>

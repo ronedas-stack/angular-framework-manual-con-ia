@@ -1,0 +1,43 @@
+<h1>Historial de versiones</h1>
+<p class="lead">El tutorial se publicó primero como una web hecha a mano con HTML, CSS y JavaScript, en tres entregas. Después se rehízo por completo con Angular, publicando una página en cada entrega, y se cerró con una revisión final. Esta página resume ese recorrido.</p>
+
+<h2>Versión en Angular: una entrega por página</h2>
+<p>Cada entrega añade una página del tutorial y, con ella, una pieza nueva de Angular. Así, la propia web sirve de ejemplo de lo que explica.</p>
+<div class="tabla-scroll">
+  <table>
+    <thead><tr><th>Entrega</th><th>Página añadida</th><th>Qué se ha usado de Angular</th><th>Etiqueta Git</th></tr></thead>
+    <tbody>
+      <tr><td>Entrega 01</td><td>Portada</td><td>Proyecto con <code>ng new</code>, estilos globales, Bootstrap Icons con npm, cabecera con menú hamburguesa, pie, rutas con carga diferida, página «no encontrada» y publicación en GitHub Pages.</td><td><code>entrega-01</code></td></tr>
+      <tr><td>Entrega 02</td><td>1. Justificación</td><td>Servicio <code>Navegacion</code> con <code>toSignal</code> y <code>computed</code> para los botones anterior/siguiente; título de la pestaña con un <code>TitleStrategy</code> propio.</td><td><code>entrega-02</code></td></tr>
+      <tr><td>Entrega 03</td><td>2. Instalación</td><td>Imágenes en <code>public/</code> y directiva <code>CopiarCodigo</code> que añade el botón «Copiar» a cada bloque de código.</td><td><code>entrega-03</code></td></tr>
+      <tr><td>Entrega 04</td><td>3. Primeros pasos</td><td>Servicio <code>Tema</code> con <code>signal</code> y <code>effect</code>: modo oscuro guardado en <code>localStorage</code>.</td><td><code>entrega-04</code></td></tr>
+      <tr><td>Entrega 05</td><td>4. Utilización</td><td>Componente <code>GestorDemo</code> (señales, <code>&#64;if</code>, <code>&#64;for</code>, eventos) usado dentro de la página.</td><td><code>entrega-05</code></td></tr>
+      <tr><td>Entrega 06</td><td>5. Funcionamiento</td><td>Índice «En esta página» (eventos del router, <code>afterNextRender</code>, <code>IntersectionObserver</code>) y barra de progreso con eventos de <code>window</code>.</td><td><code>entrega-06</code></td></tr>
+      <tr><td>Entrega 07</td><td>6. Conclusiones</td><td>Botón «volver arriba» y enlace «Saltar al contenido» (accesibilidad).</td><td><code>entrega-07</code></td></tr>
+      <tr><td>Entrega 08</td><td>Glosario</td><td>Buscador del menú con <code>signal</code> y <code>computed</code>.</td><td><code>entrega-08</code></td></tr>
+      <tr><td>Entrega 09</td><td>Bibliografía</td><td>Directiva <code>EnlaceExterno</code>: los enlaces externos se abren en otra pestaña con <code>rel="noopener noreferrer"</code>.</td><td><code>entrega-09</code></td></tr>
+      <tr><td>Entrega 10</td><td>Historial de versiones</td><td>Página de historial, revisión final y compilación de producción con <code>ng build</code>.</td><td><code>entrega-10</code></td></tr>
+      <tr><td>Versión final</td><td>—</td><td>Revisión final: el tema sigue al del sistema operativo (<code>prefers-color-scheme</code>) mientras el usuario no elija uno, la demo permite filtrar y editar tareas, y el proyecto se entrega sin ficheros de pruebas.</td><td><code>version-final</code></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Versión anterior en HTML</h2>
+<table>
+  <thead><tr><th>Versión</th><th>Fecha</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td>v1.0</td><td>Octubre de 2026</td><td>Portada, apartados 1, 2 y 3 y bibliografía inicial.</td></tr>
+    <tr><td>v2.0</td><td>Noviembre de 2026</td><td>Apartados 4 y 5, código de ejemplo, diseño para móvil y corrección de los errores de v1.0.</td></tr>
+    <tr><td>v3.0</td><td>Diciembre de 2026</td><td>Apartado 6, glosario, bibliografía en APA, modo oscuro, buscador e índice de cada página.</td></tr>
+  </tbody>
+</table>
+<p>Los errores que se corrigieron en aquella versión explican varias decisiones de esta: las rutas absolutas que fallaban en GitHub Pages (ahora las resuelve <code>&lt;base href&gt;</code> y <code>ng deploy --base-href</code>), un enlace con una mayúscula de más (ahora los enlaces salen de la lista <code>PAGINAS</code>), un menú hecho con <code>&lt;div onclick&gt;</code> que no funcionaba con el teclado (ahora es un <code>&lt;button&gt;</code> con <code>aria-expanded</code>) y los enlaces externos sin <code>rel="noopener"</code> (ahora los trata la directiva <code>EnlaceExterno</code>).</p>
+
+<h2>Cómo se ha gestionado cada entrega</h2>
+<p>Cada entrega es un <em>commit</em> del repositorio marcado con una etiqueta (<code>entrega-01</code>, <code>entrega-02</code>…). Antes de publicarla se ha seguido esta lista:</p>
+<ol>
+  <li>Ejecutar <code>ng serve</code> y recorrer todos los enlaces del menú, las tarjetas de la portada y los botones «Anterior» y «Siguiente».</li>
+  <li>Ejecutar <code>ng build</code>: tiene que terminar sin errores.</li>
+  <li>Probar la vista móvil con las herramientas de desarrollo del navegador (<kbd>Ctrl</kbd> + <kbd>Mayús</kbd> + <kbd>M</kbd>) y el modo oscuro.</li>
+  <li>Publicar con <code>ng deploy --base-href=/angular-framework-manual/</code> y repetir la comprobación en la URL pública, recargando la página dentro de un apartado para comprobar que funciona el <code>404.html</code>.</li>
+</ol>

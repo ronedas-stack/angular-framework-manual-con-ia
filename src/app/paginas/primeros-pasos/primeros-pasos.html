@@ -1,0 +1,182 @@
+<h1>3. Primeros pasos: «Hola Mundo»</h1>
+<p class="lead">Con Node.js y la CLI instalados, vamos a crear nuestro primer proyecto, arrancarlo y modificarlo para que muestre un saludo. Es la primera aproximación al framework: pocos minutos y ninguna línea de configuración a mano.</p>
+
+<h2>Paso 1. Crear el proyecto con <code>ng new</code></h2>
+<p>Abre una terminal en la carpeta donde guardas tus proyectos (por ejemplo, <code>C:\proyectos</code> o <code>~/proyectos</code>) y ejecuta:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng new hola-mundo</code></pre>
+<p>La CLI hace algunas preguntas antes de crear el proyecto. Para este tutorial elige estas respuestas (con las flechas y <kbd>Intro</kbd>):</p>
+<table>
+  <thead><tr><th>Pregunta (resumida)</th><th>Respuesta</th><th>Motivo</th></tr></thead>
+  <tbody>
+    <tr><td>¿Qué formato de hojas de estilo quieres usar?</td><td><strong>CSS</strong></td><td>Es lo que ya conoces; Sass se puede añadir después.</td></tr>
+    <tr><td>¿Activar Server-Side Rendering (SSR) y prerenderizado?</td><td><strong>No</strong></td><td>Para empezar basta con pintar la página en el navegador (CSR). SSR necesita un servidor; las diferencias entre CSR, SSR y SSG se explican en el <a routerLink="/funcionamiento">apartado 5</a>.</td></tr>
+    <tr><td>¿Configurar herramientas de IA (ficheros de buenas prácticas)?</td><td><strong>None</strong></td><td>No es necesario para aprender.</td></tr>
+    <tr><td>Otras preguntas (por ejemplo, el ejecutor de pruebas)</td><td><strong>Valor por defecto</strong></td><td>Pulsa <kbd>Intro</kbd>: las opciones por defecto (como Vitest para las pruebas) son las recomendadas.</td></tr>
+  </tbody>
+</table>
+<p>También puedes dar las respuestas directamente como opciones y evitar las preguntas:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng new hola-mundo --style=css --ssr=false</code></pre>
+<p>La CLI crea la carpeta <code>hola-mundo</code>, genera los ficheros del proyecto, ejecuta <code>npm install</code> para descargar las dependencias (tarda uno o dos minutos la primera vez) e inicializa un repositorio Git.</p>
+<figure>
+  <img src="img/terminal-ng-new.svg" alt="Ilustración de una terminal ejecutando ng new hola-mundo: la CLI crea los ficheros (CREATE angular.json, CREATE package.json, CREATE src/main.ts…) e instala los paquetes." width="760" height="380">
+  <figcaption>Figura 3. Salida típica de <code>ng new</code> (ilustración).</figcaption>
+</figure>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: «Project name "Hola Mundo" is not valid»</strong>
+  <p>El nombre del proyecto debe estar en minúsculas, sin espacios ni caracteres especiales. Usa guiones: <code>hola-mundo</code>.</p>
+</div>
+
+<h2>Paso 2. Conocer la estructura generada</h2>
+<figure>
+  <img src="img/estructura-proyecto.svg" alt="Árbol de carpetas de un proyecto Angular: public, src con app (app.ts, app.html, app.css, app.config.ts, app.routes.ts), index.html, main.ts y styles.css, y en la raíz angular.json, package.json y tsconfig.json." width="760" height="520">
+  <figcaption>Figura 4. Estructura de un proyecto recién creado con Angular 22.</figcaption>
+</figure>
+<table>
+  <thead><tr><th>Fichero o carpeta</th><th>Para qué sirve</th></tr></thead>
+  <tbody>
+    <tr><td><code>src/index.html</code></td><td>La única página HTML de la aplicación.</td></tr>
+    <tr><td><code>src/main.ts</code></td><td>Punto de entrada: arranca la aplicación con el componente raíz.</td></tr>
+    <tr><td><code>src/styles.css</code></td><td>Estilos globales para toda la aplicación.</td></tr>
+    <tr><td><code>src/app/app.ts</code></td><td>Lógica (clase TypeScript) del componente raíz <code>App</code>.</td></tr>
+    <tr><td><code>src/app/app.html</code></td><td>Plantilla (HTML) del componente raíz.</td></tr>
+    <tr><td><code>src/app/app.css</code></td><td>Estilos que solo afectan al componente raíz.</td></tr>
+    <tr><td><code>src/app/app.config.ts</code></td><td>Configuración global: proveedores como el router o el cliente HTTP.</td></tr>
+    <tr><td><code>src/app/app.routes.ts</code></td><td>Tabla de rutas (URL → componente). Vacía al principio.</td></tr>
+    <tr><td><code>src/app/app.spec.ts</code></td><td>Pruebas unitarias del componente raíz.</td></tr>
+    <tr><td><code>public/</code></td><td>Ficheros estáticos (imágenes, <code>favicon.ico</code>) que se copian tal cual.</td></tr>
+    <tr><td><code>angular.json</code></td><td>Configuración de la CLI: cómo se compila, se sirve y se prueba.</td></tr>
+    <tr><td><code>package.json</code></td><td>Dependencias del proyecto y scripts (<code>npm start</code>, <code>npm run build</code>…).</td></tr>
+    <tr><td><code>tsconfig*.json</code></td><td>Opciones del compilador de TypeScript.</td></tr>
+  </tbody>
+</table>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> ¿Por qué <code>app.ts</code> y no <code>app.component.ts</code>?</strong>
+  <p>Desde Angular 20 la guía de estilo oficial (la «de 2025») quita los sufijos <code>.component</code>, <code>.service</code>… de los nombres de fichero y de clase. Si sigues un tutorial antiguo verás <code>app.component.ts</code> y <code>AppComponent</code>: son lo mismo con el nombre largo.</p>
+</div>
+
+<h2>Paso 3. Arrancar el servidor de desarrollo</h2>
+<pre data-lang="bash" data-file="Terminal"><code>$ cd hola-mundo
+$ ng serve --open</code></pre>
+<p><code>ng serve</code> compila la aplicación, levanta un servidor web local y <strong>se queda vigilando los ficheros</strong>: cada vez que guardes un cambio, recompila y actualiza el navegador automáticamente. La opción <code>--open</code> (o <code>-o</code>) abre el navegador en <code>http://localhost:4200/</code>. Equivale a ejecutar <code>npm start</code>.</p>
+<pre data-lang="text" data-file="Salida de ng serve (resumida)"><code>Initial chunk files | Names    |  Raw size
+main.js             | main     |  xx.xx kB
+styles.css          | styles   |  95 bytes
+
+Application bundle generation complete. [1.2 seconds]
+
+Watch mode enabled. Watching for file changes...
+  ➜  Local:   http://localhost:4200/
+  ➜  press h + enter to show help</code></pre>
+<p>En el navegador verás la página de bienvenida que trae el proyecto. Para detener el servidor, vuelve a la terminal y pulsa <kbd>Ctrl</kbd> + <kbd>C</kbd>.</p>
+
+<h2>Paso 4. Escribir nuestro «Hola Mundo»</h2>
+<p>Abre la carpeta del proyecto en Visual Studio Code (<code>code .</code> desde la terminal) y mira el componente raíz. Así lo genera la CLI:</p>
+<pre data-lang="ts" data-file="src/app/app.ts (generado)"><code>import &#123; Component, signal &#125; from '&#64;angular/core';
+import &#123; RouterOutlet &#125; from '&#64;angular/router';
+
+&#64;Component(&#123;
+  selector: 'app-root',
+  imports: [RouterOutlet],
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+&#125;)
+export class App &#123;
+  protected readonly title = signal('hola-mundo');
+&#125;</code></pre>
+<p>Vamos a cambiar el nombre de la propiedad y su valor. Como en este primer ejemplo no usamos el enrutador, también quitamos <code>RouterOutlet</code>:</p>
+<pre data-lang="ts" data-file="src/app/app.ts"><code>import &#123; Component, signal &#125; from '&#64;angular/core';
+
+&#64;Component(&#123;
+  selector: 'app-root',
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+&#125;)
+export class App &#123;
+  protected readonly nombre = signal('Mundo');
+&#125;</code></pre>
+<p>Ahora borra <strong>todo</strong> el contenido de <code>app.html</code> (la página de bienvenida) y escribe:</p>
+<pre data-lang="html" data-file="src/app/app.html"><code ngNonBindable>&lt;main class="saludo"&gt;
+  &lt;h1&gt;¡Hola, {{ nombre() }}!&lt;/h1&gt;
+  &lt;p&gt;Mi primera aplicación con Angular&lt;/p&gt;
+&lt;/main&gt;</code></pre>
+<p>Y dale un poco de estilo en <code>app.css</code>:</p>
+<pre data-lang="css" data-file="src/app/app.css"><code>.saludo &#123;
+  font-family: system-ui, sans-serif;
+  text-align: center;
+  margin-top: 15vh;
+&#125;
+h1 &#123;
+  font-size: 3rem;
+  color: #0284c7;
+&#125;</code></pre>
+<p>Guarda los tres ficheros. Sin hacer nada más, el navegador se actualiza y muestra el saludo:</p>
+<figure>
+  <img src="img/navegador-hola-mundo.svg" alt="Ilustración de un navegador en localhost:4200 mostrando el título ¡Hola, Mundo! y el texto Mi primera aplicación con Angular." width="760" height="360">
+  <figcaption>Figura 5. Resultado del «Hola Mundo» en <code>http://localhost:4200</code> (ilustración).</figcaption>
+</figure>
+
+<h3>¿Qué ha pasado?</h3>
+<ul>
+  <li><code>signal('Mundo')</code> crea una <strong>señal</strong>: una variable reactiva. Angular sabe qué partes de la pantalla dependen de ella y las actualiza cuando cambia.</li>
+  <li>En la plantilla, <code ngNonBindable>{{ nombre() }}</code> es una <strong>interpolación</strong>: evalúa la expresión y escribe el resultado como texto. Las señales se leen <strong>llamándolas como una función</strong>, con paréntesis.</li>
+  <li><code>protected</code> hace que la propiedad sea accesible desde la plantilla pero no desde otras clases.</li>
+
+
+  <li>El componente se llama <code>app-root</code> (su <em>selector</em>). Si abres <code>src/index.html</code> verás que el <code>body</code> solo contiene la etiqueta <code>&lt;app-root&gt;&lt;/app-root&gt;</code>: Angular sustituye esa etiqueta por la plantilla del componente.</li>
+
+</ul>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: «RouterOutlet is not used within the template of App»</strong>
+  <p>Si borras <code>&lt;router-outlet /&gt;</code> de <code>app.html</code> pero no quitas <code>RouterOutlet</code> del array <code>imports</code>, el compilador muestra este aviso. No rompe la aplicación, pero indica código que sobra: elimínalo de <code>imports</code> y del <code>import</code> superior.</p>
+</div>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: aparece «[object Object]» o el texto de la función</strong>
+  <p>Si escribes <code ngNonBindable>{{ nombre }}</code> sin paréntesis, no se lee el valor de la señal. Recuerda: <code ngNonBindable>{{ nombre() }}</code>.</p>
+</div>
+
+<h2>Paso 5. Hola Mundo interactivo</h2>
+<p>Una página que solo muestra texto no necesita un framework. Lo interesante empieza cuando la pantalla reacciona a lo que hace el usuario. Añade un contador y un campo de texto:</p>
+<pre data-lang="ts" data-file="src/app/app.ts"><code>import &#123; Component, signal &#125; from '&#64;angular/core';
+
+&#64;Component(&#123;
+  selector: 'app-root',
+  templateUrl: './app.html',
+  styleUrl: './app.css'
+&#125;)
+export class App &#123;
+  protected readonly nombre = signal('Mundo');
+  protected readonly contador = signal(0);
+
+  protected incrementar(): void &#123;
+    this.contador.update(valor =&gt; valor + 1);
+  &#125;
+&#125;</code></pre>
+<pre data-lang="html" data-file="src/app/app.html"><code ngNonBindable>&lt;main class="saludo"&gt;
+  &lt;h1&gt;¡Hola, {{ nombre() }}!&lt;/h1&gt;
+
+  &lt;input #campo
+         placeholder="Escribe tu nombre"
+         (input)="nombre.set(campo.value || 'Mundo')"&gt;
+
+  &lt;p&gt;
+    &lt;button (click)="incrementar()"&gt;Púlsame&lt;/button&gt;
+    Has pulsado {{ contador() }} {{ contador() === 1 ? 'vez' : 'veces' }}
+  &lt;/p&gt;
+&lt;/main&gt;</code></pre>
+<ul>
+  <li><code>(click)="incrementar()"</code> es un <strong>enlace de evento</strong>: cuando se produce el evento <code>click</code>, se ejecuta el método.</li>
+  <li><code>#campo</code> es una <strong>variable de referencia de plantilla</strong>: da nombre al elemento <code>input</code> para poder leer su valor (<code>campo.value</code>).</li>
+  <li><code>set()</code> sustituye el valor de una señal y <code>update()</code> lo calcula a partir del anterior. En ambos casos Angular actualiza solo los textos que dependen de esa señal.</li>
+</ul>
+<div class="ejercicio"><strong><i class="bi bi-pencil-square" aria-hidden="true"></i> Prueba tú</strong>
+  <p>Añade un segundo botón «Reiniciar» que ponga el contador a cero con <code>contador.set(0)</code>, y haz que el título cambie de color cuando el contador sea mayor que 10 (pista: <code>[style.color]="contador() &gt; 10 ? 'crimson' : null"</code>).</p>
+</div>
+
+<h2>Resumen del apartado</h2>
+<table>
+  <thead><tr><th>Comando</th><th>Qué hace</th></tr></thead>
+  <tbody>
+    <tr><td><code>ng new nombre</code></td><td>Crea un proyecto nuevo con su estructura y dependencias.</td></tr>
+    <tr><td><code>ng serve -o</code> / <code>npm start</code></td><td>Arranca el servidor de desarrollo con recarga automática.</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd></td><td>Detiene el servidor.</td></tr>
+    <tr><td><code>code .</code></td><td>Abre la carpeta actual en Visual Studio Code.</td></tr>
+  </tbody>
+</table>
+
+<p>En el siguiente apartado pasamos de un único componente a una aplicación con varias pantallas, componentes reutilizables y un servicio de datos.</p>

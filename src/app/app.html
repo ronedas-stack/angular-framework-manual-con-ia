@@ -1,0 +1,16 @@
+<button type="button" class="saltar" (click)="saltarAlContenido()">Saltar al contenido</button>
+<app-barra-progreso />
+<app-cabecera />
+
+<div class="layout">
+  <main id="contenido" class="contenido" tabindex="-1">
+    <article>
+      <router-outlet />
+    </article>
+    <app-prev-next />
+  </main>
+  <app-indice />
+</div>
+
+<app-pie />
+<app-volver-arriba />

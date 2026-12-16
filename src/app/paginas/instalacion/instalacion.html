@@ -1,0 +1,157 @@
+<h1>2. Instalación y configuración</h1>
+<p class="lead">En este apartado preparamos el ordenador para trabajar con Angular: qué hay que instalar, qué versiones son compatibles, qué rutas y variables de entorno intervienen y si hace falta una base de datos.</p>
+
+<h2>¿Se precisa instalación?</h2>
+<p><strong>Sí, pero muy poca.</strong> Angular no es un programa que se instala como un IDE: es un conjunto de paquetes de npm que se descargan <em>dentro de cada proyecto</em> (en la carpeta <code>node_modules</code>). Lo único que se instala en el sistema es:</p>
+<ol>
+  <li><strong>Node.js</strong>: el entorno que ejecuta JavaScript fuera del navegador. Lo necesitan la CLI, el compilador y el servidor de desarrollo. Incluye <strong>npm</strong>, el gestor de paquetes.</li>
+  <li><strong>Angular CLI</strong> (<code>&#64;angular/cli</code>): la herramienta de línea de comandos <code>ng</code>, que crea proyectos, genera código, arranca el servidor y compila.</li>
+</ol>
+<figure>
+  <img src="img/flujo-instalacion.svg" alt="Flujo de instalación: instalar Node.js, que incluye npm; con npm instalar Angular CLI; con ng new crear el proyecto; con ng serve verlo en localhost:4200." width="820" height="230">
+  <figcaption>Figura 2. Del sistema operativo al navegador: los cuatro pasos de la instalación.</figcaption>
+</figure>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> ¿Y sin instalar nada?</strong>
+  <p>Para probar Angular sin tocar tu ordenador puedes usar el <em>playground</em> oficial en <a href="https://angular.dev/playground">angular.dev/playground</a> o el tutorial interactivo de <a href="https://angular.dev/tutorials">angular.dev/tutorials</a>, que se ejecutan en el navegador. Para un proyecto real, sin embargo, necesitarás la instalación local.</p>
+</div>
+
+<h2>¿Qué versiones son necesarias?</h2>
+<p>Cada versión de Angular exige unas versiones concretas de Node.js y de TypeScript. Esta es la tabla de compatibilidad oficial de las versiones con soporte (diciembre de 2026):</p>
+<table>
+  <thead><tr><th>Angular</th><th>Estado</th><th>Node.js</th><th>TypeScript</th><th>RxJS</th></tr></thead>
+  <tbody>
+    <tr><td><strong>22.x</strong></td><td>Activa (desde 03/06/2026)</td><td><code>^22.22.3</code> · <code>^24.15.0</code> · <code>^26.0.0</code></td><td><code>&gt;=6.0.0 &lt;6.1.0</code></td><td><code>^6.5.3</code> · <code>^7.4.0</code></td></tr>
+    <tr><td>21.x</td><td>LTS (hasta 06/2027)</td><td><code>^20.19.0</code> · <code>^22.12.0</code> · <code>^24.0.0</code></td><td><code>&gt;=5.9.0 &lt;6.0.0</code></td><td><code>^6.5.3</code> · <code>^7.4.0</code></td></tr>
+  </tbody>
+</table>
+<p>El símbolo <code>^</code> significa «esta versión o cualquier otra posterior con el mismo número mayor». Por ejemplo, <code>^24.15.0</code> admite 24.15.0, 24.16.2… pero no 25. <strong>Recomendación:</strong> instala la versión <strong>LTS</strong> más reciente de Node.js (en este momento, la 26) o la 24 si ya la tienes.</p>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Atención con las versiones impares de Node.js</strong>
+  <p>Hasta Node.js 26, las versiones impares (23, 25…) solo tenían seis meses de vida y no aparecen en la tabla de compatibilidad. Si la CLI te muestra el aviso <em>«Node.js version vXX is not supported by Angular CLI»</em>, instala una versión de la tabla.</p>
+</div>
+
+<h2>¿Qué pasos hay que realizar?</h2>
+<ol class="pasos">
+  <li>
+    <h3>Instalar Node.js</h3>
+    <p>Descarga el instalador LTS desde <a href="https://nodejs.org/es">nodejs.org</a> y ejecútalo con las opciones por defecto.</p>
+    <ul>
+      <li><strong>Windows</strong>: instalador <code>.msi</code>. Deja marcada la opción <em>Add to PATH</em>.</li>
+      <li><strong>macOS</strong>: instalador <code>.pkg</code> o, con Homebrew, <code>brew install node</code>.</li>
+      <li><strong>Linux</strong>: se recomienda un gestor de versiones como <strong>nvm</strong> en lugar del paquete de la distribución, que suele estar desactualizado.</li>
+    </ul>
+<pre data-lang="bash" data-file="Linux / macOS con nvm"><code>$ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+$ nvm install --lts
+$ nvm use --lts</code></pre>
+    <div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Consejo: usa un gestor de versiones</strong>
+      <p>Con <strong>nvm</strong> (macOS/Linux) o <strong>nvm-windows</strong> puedes tener varias versiones de Node.js y cambiar entre ellas con <code>nvm use</code>. Es muy útil cuando un proyecto antiguo necesita otra versión.</p>
+    </div>
+  </li>
+  <li>
+    <h3>Comprobar Node.js y npm</h3>
+    <p>Abre una terminal <strong>nueva</strong> (para que lea el PATH actualizado) y escribe:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ node -v
+v26.x.x
+$ npm -v
+11.x.x</code></pre>
+    <p>Si ves un número de versión compatible con la tabla anterior, todo va bien.</p>
+  </li>
+  <li>
+    <h3>Instalar Angular CLI de forma global</h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ npm install -g &#64;angular/cli</code></pre>
+    <p>La opción <code>-g</code> (<em>global</em>) instala el comando <code>ng</code> para todo el sistema, no solo para un proyecto. La primera vez que uses <code>ng</code> te preguntará si quieres compartir estadísticas de uso anónimas con el equipo de Angular; puedes responder que no.</p>
+  </li>
+  <li>
+    <h3>Comprobar la instalación de la CLI</h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng version</code></pre>
+    <p>Muestra la versión de Angular CLI, de Node.js, del sistema operativo y, si estás dentro de un proyecto, de todos los paquetes de Angular. Es el primer comando que hay que ejecutar cuando algo falla.</p>
+  </li>
+  <li>
+    <h3>Preparar el editor</h3>
+    <p>Instala <a href="https://code.visualstudio.com/">Visual Studio Code</a> y, desde el panel de extensiones, la extensión oficial <strong>Angular Language Service</strong>: añade autocompletado, comprobación de errores y navegación dentro de las plantillas HTML. En el navegador, instala <strong>Angular DevTools</strong> (Chrome o Firefox) para inspeccionar los componentes de la aplicación en ejecución.</p>
+  </li>
+</ol>
+
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente (Windows): «la ejecución de scripts está deshabilitada en este sistema»</strong>
+  <p>Al escribir <code>ng</code> en PowerShell aparece un error que menciona <code>ng.ps1</code> y las directivas de ejecución. Se soluciona permitiendo los scripts firmados para tu usuario:</p>
+<pre data-lang="powershell" data-file="PowerShell"><code>Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned</code></pre>
+  <p>Alternativa sin cambiar nada: usar la terminal <em>cmd</em> o Git Bash.</p>
+</div>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente: «'ng' no se reconoce como un comando interno o externo» / «ng: command not found»</strong>
+  <p>La carpeta donde npm instala los comandos globales no está en el <code>PATH</code>. Cierra y abre la terminal; si sigue fallando, revisa el apartado de rutas y variables de entorno de más abajo. Mientras tanto, dentro de un proyecto siempre puedes usar <code>npx ng ...</code> o los scripts <code>npm start</code> y <code>npm run build</code>.</p>
+</div>
+<div class="error-tipico"><strong><i class="bi bi-bug-fill" aria-hidden="true"></i> Error frecuente (macOS/Linux): <code>EACCES: permission denied</code></strong>
+  <p>Ocurre al instalar paquetes globales con un Node.js instalado para todo el sistema. <strong>No uses <code>sudo npm install -g</code></strong>: instala Node.js con nvm, que lo guarda en tu carpeta personal y evita el problema.</p>
+</div>
+
+<h2>¿Qué rutas hay que tener en cuenta?</h2>
+<table>
+  <thead><tr><th>Ruta</th><th>Qué contiene</th><th>Cómo consultarla</th></tr></thead>
+  <tbody>
+    <tr><td>Carpeta de Node.js</td><td>Ejecutables <code>node</code> y <code>npm</code>. En Windows, <code>C:\Program Files\nodejs\</code>.</td><td><code>where node</code> (Windows) · <code>which node</code> (macOS/Linux)</td></tr>
+    <tr><td>Paquetes globales de npm</td><td>El comando <code>ng</code>. En Windows, <code>%AppData%\npm</code>; en macOS/Linux, <code>/usr/local</code> o <code>~/.nvm/versions/node/…</code> con nvm.</td><td><code>npm config get prefix</code></td></tr>
+    <tr><td>Caché de npm</td><td>Copias de los paquetes descargados.</td><td><code>npm config get cache</code></td></tr>
+    <tr><td>Carpeta del proyecto</td><td>Tu código. <strong>Evita espacios, tildes y la letra ñ</strong> en la ruta y no la pongas dentro de OneDrive o Dropbox (la sincronización de <code>node_modules</code> ralentiza todo).</td><td>—</td></tr>
+    <tr><td><code>node_modules/</code></td><td>Dependencias del proyecto. No se edita ni se sube a Git; se regenera con <code>npm install</code>.</td><td>—</td></tr>
+    <tr><td><code>dist/&lt;proyecto&gt;/browser/</code></td><td>Resultado de <code>ng build</code>: los ficheros que se publican en el servidor.</td><td>—</td></tr>
+    <tr><td><code>http://localhost:4200/</code></td><td>Dirección del servidor de desarrollo (puerto 4200 por defecto).</td><td><code>ng serve --port 4300</code> para cambiarlo</td></tr>
+  </tbody>
+</table>
+
+<h2>¿Hacen falta variables de entorno?</h2>
+<p>Hay que distinguir dos tipos de «variables de entorno»:</p>
+<h3>a) Variables del sistema operativo</h3>
+<ul>
+  <li><strong><code>PATH</code></strong> (imprescindible): debe incluir la carpeta de Node.js y la de los paquetes globales de npm. El instalador de Windows la configura solo; con nvm se configura al ejecutar <code>nvm use</code>.</li>
+  <li><strong><code>NG_CLI_ANALYTICS</code></strong> (opcional): con el valor <code>false</code> la CLI no pregunta por las estadísticas de uso. Útil en ordenadores de clase o en integración continua.</li>
+  <li><strong><code>NODE_OPTIONS</code></strong> (opcional): por ejemplo <code>--max-old-space-size=4096</code> si un proyecto grande se queda sin memoria al compilar.</li>
+  <li><strong><code>HTTP_PROXY</code> / <code>HTTPS_PROXY</code></strong> (solo en redes con proxy, como algunas universidades o empresas): npm las usa para descargar paquetes. También se puede usar <code>npm config set proxy …</code>.</li>
+</ul>
+<pre data-lang="bash" data-file="Ver y definir variables"><code># Windows (PowerShell)
+$env:Path -split ';'
+$env:NG_CLI_ANALYTICS = "false"
+
+# macOS / Linux
+echo $PATH
+export NG_CLI_ANALYTICS=false</code></pre>
+
+<h3>b) Configuración por entorno dentro de la aplicación</h3>
+<p>Angular no lee ficheros <code>.env</code> por defecto. Para tener valores distintos en desarrollo y producción (por ejemplo, la URL de la API) se usan los ficheros de entorno que genera la CLI:</p>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng generate environments</code></pre>
+<pre data-lang="ts" data-file="src/environments/environment.development.ts"><code>export const environment = &#123;
+  production: false,
+  apiUrl: 'http://localhost:3000/api'
+&#125;;</code></pre>
+<p>Al compilar en producción, la CLI sustituye este fichero por <code>environment.ts</code> (lo indica la opción <code>fileReplacements</code> de <code>angular.json</code>).</p>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Nunca guardes contraseñas ni claves secretas en los ficheros de entorno</strong>
+  <p>Todo lo que hay en una aplicación Angular acaba en el JavaScript que se descarga el navegador, así que cualquiera puede leerlo. Los secretos deben quedarse en el servidor (<em>backend</em>).</p>
+</div>
+
+<h2>¿Necesita base de datos?</h2>
+<p><strong>No.</strong> Angular es un framework de <em>frontend</em>: se ejecuta en el navegador del usuario y no puede (ni debe) conectarse directamente a una base de datos. Cuando la aplicación necesita guardar o leer datos, lo hace a través de una <strong>API HTTP</strong> (REST o GraphQL) usando el cliente <code>HttpClient</code> de Angular:</p>
+<ul>
+  <li><strong>Para aprender o prototipar</strong>: datos en memoria, <code>localStorage</code> del navegador o un servidor de pruebas como <code>json-server</code>, que crea una API REST a partir de un fichero JSON.</li>
+  <li><strong>Para producción</strong>: un <em>backend</em> propio (Node.js con Express o NestJS, Java con Spring Boot, Python con Django, PHP con Laravel…) o un servicio gestionado como Firebase o Supabase.</li>
+</ul>
+<p>En este tutorial la aplicación de ejemplo guarda los datos en <code>localStorage</code>, así que <strong>no hace falta instalar ninguna base de datos</strong>.</p>
+
+<h2>Otros aspectos a tener en cuenta</h2>
+<ul>
+  <li><strong>Git</strong>: no es obligatorio para Angular, pero <code>ng new</code> inicializa un repositorio Git si lo encuentra instalado y es necesario para publicar en GitHub Pages.</li>
+  <li><strong>Puerto ocupado</strong>: si el 4200 está en uso, la CLI propone otro o puedes indicarlo con <code>--port</code>.</li>
+  <li><strong>Espacio en disco</strong>: cada proyecto ocupa unos cientos de MB por <code>node_modules</code>. Es normal.</li>
+  <li><strong>Gestores alternativos</strong>: en lugar de npm puedes usar pnpm, yarn o bun; la CLI los admite con la opción <code>--package-manager</code>.</li>
+</ul>
+
+<h2>Lista de comprobación</h2>
+<table>
+  <thead><tr><th>Comprobación</th><th>Comando</th><th>Resultado esperado</th></tr></thead>
+  <tbody>
+    <tr><td>Node.js instalado y compatible</td><td><code>node -v</code></td><td><code>v22.22.3+</code>, <code>v24.15+</code> o <code>v26.x</code></td></tr>
+    <tr><td>npm disponible</td><td><code>npm -v</code></td><td>Un número de versión</td></tr>
+    <tr><td>Angular CLI instalada</td><td><code>ng version</code></td><td><code>Angular CLI: 22.x.x</code></td></tr>
+    <tr><td>Git (opcional)</td><td><code>git --version</code></td><td>Un número de versión</td></tr>
+  </tbody>
+</table>
+<div class="ejercicio"><strong><i class="bi bi-pencil-square" aria-hidden="true"></i> Prueba tú</strong>
+  <p>Ejecuta <code>npm config get prefix</code> y localiza en tu explorador de archivos el fichero <code>ng</code> (o <code>ng.cmd</code> en Windows). Así sabrás qué carpeta tiene que estar en el <code>PATH</code>.</p>
+</div>

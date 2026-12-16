@@ -1,0 +1,10 @@
+<h2>En esta página</h2>
+<ul>
+  @for (titulo of titulos(); track titulo.id) {
+    <li>
+      <a [href]="'#' + titulo.id" [class.visible]="titulo.id === activo()" (click)="irA($event, titulo.id)">
+        {{ titulo.texto }}
+      </a>
+    </li>
+  }
+</ul>

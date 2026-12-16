@@ -1,0 +1,54 @@
+<div class="barra">
+  <span><i class="bi bi-check2-square" aria-hidden="true"></i> Gestor de tareas</span>
+  <span class="insignia" title="Tareas pendientes">{{ pendientes() }}</span>
+</div>
+
+<form class="nueva" (submit)="anadir($event, campo)">
+  <input #campo placeholder="¿Qué tienes que hacer?" aria-label="Nueva tarea">
+  <button type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Añadir</button>
+</form>
+
+@if (pendientes() > 0) {
+  <p class="resumen">Te quedan <strong>{{ pendientes() }}</strong> tareas pendientes.</p>
+} @else {
+  <p class="resumen">¡Todo hecho! 🎉</p>
+}
+
+<div class="filtros" role="group" aria-label="Filtrar tareas">
+  @for (f of filtros; track f.valor) {
+    <button type="button" [class.activo]="filtro() === f.valor" [attr.aria-pressed]="filtro() === f.valor"
+            (click)="filtro.set(f.valor)">{{ f.texto }}</button>
+  }
+</div>
+
+<ul class="lista">
+  @for (tarea of visibles(); track tarea.id) {
+    <li [class.hecha]="tarea.hecha">
+      <input type="checkbox" [checked]="tarea.hecha" (change)="alternar(tarea.id)"
+             [attr.aria-label]="'Marcar como hecha: ' + tarea.titulo">
+      @if (editando() === tarea.id) {
+        <input #edicion class="edicion" [value]="tarea.titulo" aria-label="Editar tarea"
+               (keydown.enter)="guardar(tarea.id, edicion)" (keydown.escape)="cancelar()"
+               (blur)="guardar(tarea.id, edicion)">
+      } @else {
+        <span class="titulo" (dblclick)="editar(tarea.id)">{{ tarea.titulo }}</span>
+        <button type="button" class="accion" [attr.aria-label]="'Editar ' + tarea.titulo"
+                (click)="editar(tarea.id)">
+          <i class="bi bi-pencil" aria-hidden="true"></i>
+        </button>
+      }
+      <button type="button" class="accion borrar" [attr.aria-label]="'Eliminar ' + tarea.titulo"
+              (click)="eliminar(tarea.id)">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </li>
+  } @empty {
+    <li class="vacia">
+      @if (tareas().length === 0) { No hay tareas. ¡Añade la primera! } @else { No hay tareas en este filtro. }
+    </li>
+  }
+</ul>
+
+<button type="button" class="restaurar" (click)="restaurar()">
+  <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Restaurar ejemplo
+</button>

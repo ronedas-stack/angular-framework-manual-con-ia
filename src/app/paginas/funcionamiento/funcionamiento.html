@@ -1,0 +1,297 @@
+<h1>5. Cómo funciona Angular por dentro</h1>
+<p class="lead">En los apartados anteriores hemos usado Angular siguiendo recetas. Ahora vamos a entender qué está pasando: sobre qué elementos actúa el framework, cómo se relacionan los ficheros, cómo se modifican y cómo se pueden aprovechar desde otras aplicaciones.</p>
+
+<h2>¿Actúa sobre páginas, ficheros o secciones?</h2>
+<p>Angular <strong>no trabaja con páginas</strong>, sino con <strong>componentes</strong>. La aplicación tiene un único fichero HTML (<code>index.html</code>) y todo lo que se ve en pantalla es un <strong>árbol de componentes</strong> anidados: el componente raíz contiene la barra de navegación y un <code>&lt;router-outlet&gt;</code>; dentro de este se pinta el componente de la página actual, que a su vez contiene otros componentes más pequeños.</p>
+<figure>
+  <img src="img/arquitectura.svg" alt="Arquitectura de una aplicación Angular: index.html carga main.ts, que arranca el componente raíz App con la configuración de app.config.ts. App contiene el router-outlet, donde se pintan los componentes de página (Inicio, TareaLista); TareaLista contiene varios TareaItem. Los componentes reciben el servicio TareaStore mediante inyección de dependencias, y el servicio guarda los datos en localStorage o los pide a una API." width="820" height="470">
+  <figcaption>Figura 8. Árbol de componentes, servicios e inyección de dependencias en la aplicación de ejemplo.</figcaption>
+</figure>
+<p>Cada componente es, a la vez, un <strong>conjunto de ficheros</strong> (lógica, plantilla y estilos) y una <strong>sección de la pantalla</strong> (una etiqueta HTML personalizada como <code>&lt;app-tarea-item&gt;</code>). Por eso las tres visiones son ciertas: Angular actúa sobre ficheros en tiempo de desarrollo y sobre secciones del DOM en tiempo de ejecución, y la «página» es solo el componente que el enrutador muestra para una URL.</p>
+
+<h3>La secuencia de arranque</h3>
+<ol class="pasos">
+  <li><p>El navegador descarga <code>index.html</code>, que contiene <code>&lt;app-root&gt;&lt;/app-root&gt;</code> y un <code>&lt;script type="module"&gt;</code> que la compilación añade automáticamente.</p></li>
+  <li><p>Se ejecuta <code>main.ts</code>, que llama a <code>bootstrapApplication(App, appConfig)</code>.</p></li>
+  <li><p>Angular registra los <strong>proveedores</strong> de <code>app.config.ts</code> (router, cliente HTTP…), crea el componente <code>App</code> y lo pinta dentro de <code>&lt;app-root&gt;</code>, porque ese es su selector.</p></li>
+  <li><p>El enrutador lee la URL y pinta en el <code>&lt;router-outlet&gt;</code> el componente correspondiente. A partir de aquí, la aplicación solo actualiza las partes del DOM cuyos datos cambian.</p></li>
+</ol>
+<pre data-lang="ts" data-file="src/main.ts"><code>import &#123; bootstrapApplication &#125; from '&#64;angular/platform-browser';
+import &#123; appConfig &#125; from './app/app.config';
+import &#123; App &#125; from './app/app';
+
+bootstrapApplication(App, appConfig)
+  .catch((err) =&gt; console.error(err));</code></pre>
+<pre data-lang="ts" data-file="src/app/app.config.ts"><code>import &#123; ApplicationConfig, provideBrowserGlobalErrorListeners &#125; from '&#64;angular/core';
+import &#123; provideRouter &#125; from '&#64;angular/router';
+import &#123; routes &#125; from './app.routes';
+
+export const appConfig: ApplicationConfig = &#123;
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes)
+  ]
+&#125;;</code></pre>
+
+<h2>Anatomía de un componente</h2>
+<p>Un componente es una clase de TypeScript con el <strong>decorador</strong> <code>&#64;Component</code>. El decorador añade metadatos que le dicen a Angular cómo usar la clase:</p>
+<table>
+  <thead><tr><th>Propiedad</th><th>Ejemplo</th><th>Significado</th></tr></thead>
+  <tbody>
+    <tr><td><code>selector</code></td><td><code>'app-tarea-item'</code></td><td>Nombre de la etiqueta HTML con la que se usa el componente. Lleva un prefijo (<code>app-</code>) para no chocar con etiquetas estándar.</td></tr>
+    <tr><td><code>imports</code></td><td><code>[TareaItem, RouterLink]</code></td><td>Componentes, directivas y <em>pipes</em> que se usan en la plantilla.</td></tr>
+    <tr><td><code>templateUrl</code> / <code>template</code></td><td><code>'./tarea-item.html'</code></td><td>Plantilla en un fichero aparte o escrita en línea.</td></tr>
+    <tr><td><code>styleUrl</code> / <code>styles</code></td><td><code>'./tarea-item.css'</code></td><td>Estilos encapsulados del componente.</td></tr>
+    <tr><td><code>host</code></td><td><code>&#123; class: 'tarjeta' &#125;</code></td><td>Atributos o eventos de la propia etiqueta del componente.</td></tr>
+  </tbody>
+</table>
+<div class="nota"><strong><i class="bi bi-info-circle-fill" aria-hidden="true"></i> Componentes independientes (<em>standalone</em>)</strong>
+  <p>En versiones antiguas, los componentes se declaraban dentro de módulos (<code>&#64;NgModule</code> y el fichero <code>app.module.ts</code>). Desde Angular 19 todos los componentes son independientes por defecto y cada uno declara en <code>imports</code> lo que necesita. Si un tutorial te pide crear un <code>NgModule</code> para empezar, está desactualizado.</p>
+</div>
+
+<h2>Plantillas y enlace de datos</h2>
+<p>La plantilla es HTML normal con una sintaxis adicional que conecta la vista con la clase. Hay cuatro formas de enlazar datos:</p>
+<figure>
+  <img src="img/data-binding.svg" alt="Los cuatro tipos de enlace de datos: interpolación con llaves dobles y propiedad con corchetes van de la clase a la vista; evento con paréntesis va de la vista a la clase; el enlace bidireccional con corchetes y paréntesis va en ambos sentidos." width="820" height="300">
+  <figcaption>Figura 9. Tipos de enlace de datos entre la clase (TypeScript) y la plantilla (HTML).</figcaption>
+</figure>
+<pre data-lang="html" data-file="Ejemplos de enlace de datos"><code ngNonBindable>&lt;!-- 1. Interpolación: muestra un valor como texto --&gt;
+&lt;h2&gt;{{ usuario().nombre }}&lt;/h2&gt;
+
+&lt;!-- 2. Enlace de propiedad: asigna una propiedad del elemento --&gt;
+&lt;img [src]="usuario().foto" [alt]="usuario().nombre"&gt;
+&lt;button [disabled]="guardando()"&gt;Guardar&lt;/button&gt;
+
+&lt;!-- 3. Enlace de evento: ejecuta código cuando ocurre algo --&gt;
+&lt;button (click)="guardar()"&gt;Guardar&lt;/button&gt;
+&lt;input (keyup.enter)="buscar(campo.value)" #campo&gt;
+
+&lt;!-- 4. Enlace bidireccional (con FormsModule o un modelo de señal) --&gt;
+&lt;input [(ngModel)]="texto"&gt;
+
+&lt;!-- Clases y estilos condicionales --&gt;
+&lt;li [class.hecha]="tarea().hecha" [style.opacity]="tarea().hecha ? 0.5 : 1"&gt;
+
+&lt;!-- Pipes: transforman el valor al mostrarlo --&gt;
+&lt;p&gt;{{ fecha | date:'longDate' }} · {{ precio | currency:'EUR' }} · {{ nombre | uppercase }}&lt;/p&gt;</code></pre>
+
+<h3>Flujo de control en la plantilla</h3>
+<pre data-lang="html" data-file="Bloques de control"><code ngNonBindable>&#64;if (usuario(); as u) &#123;
+  &lt;p&gt;Hola, {{ u.nombre }}&lt;/p&gt;
+&#125; &#64;else &#123;
+  &lt;button (click)="entrar()"&gt;Iniciar sesión&lt;/button&gt;
+&#125;
+
+&#64;for (producto of productos(); track producto.id; let i = $index) &#123;
+  &lt;p&gt;{{ i + 1 }}. {{ producto.nombre }}&lt;/p&gt;
+&#125; &#64;empty &#123;
+  &lt;p&gt;No hay productos.&lt;/p&gt;
+&#125;
+
+&#64;switch (estado()) &#123;
+  &#64;case ('cargando') &#123; &lt;p&gt;Cargando…&lt;/p&gt; &#125;
+  &#64;case ('error')    &#123; &lt;p&gt;Algo ha fallado.&lt;/p&gt; &#125;
+  &#64;default           &#123; &lt;p&gt;Listo.&lt;/p&gt; &#125;
+&#125;</code></pre>
+<p>Estos bloques sustituyen a las antiguas directivas <code>*ngIf</code>, <code>*ngFor</code> y <code>[ngSwitch]</code>, que todavía funcionan pero están obsoletas en los proyectos nuevos.</p>
+
+<h2>Reactividad: señales y detección de cambios</h2>
+<p>¿Cómo sabe Angular qué parte de la pantalla tiene que repintar? Con las <strong>señales</strong> (<em>signals</em>). Una señal es un contenedor de un valor que avisa a quien lo lee cuando cambia:</p>
+<pre data-lang="ts" data-file="API de señales"><code>import &#123; signal, computed, effect &#125; from '&#64;angular/core';
+
+const precio = signal(10);                       // señal editable
+const cantidad = signal(3);
+const total = computed(() =&gt; precio() * cantidad()); // señal derivada (solo lectura)
+
+effect(() =&gt; console.log('Total:', total()));    // se ejecuta cuando cambia total
+
+cantidad.set(5);              // total pasa a 50 automáticamente
+precio.update(p =&gt; p * 2);    // total pasa a 100</code></pre>
+<p>Cuando una plantilla lee una señal (<code ngNonBindable>{{ total() }}</code>), Angular apunta esa dependencia. Al cambiar la señal, actualiza <strong>solo los nodos del DOM afectados</strong>. Desde Angular 21 las aplicaciones nuevas son <strong><em>zoneless</em></strong>: ya no usan la librería <code>zone.js</code> para «adivinar» cuándo puede haber cambios, sino que reaccionan a las señales y a los eventos de la plantilla. El resultado es una aplicación más rápida y un comportamiento más predecible.</p>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Consecuencia práctica</strong>
+  <p>En un proyecto <em>zoneless</em>, si guardas datos en una propiedad normal (no en una señal) y la modificas dentro de un <code>setTimeout</code> o de una respuesta HTTP, la pantalla puede no actualizarse. Guarda en señales todo lo que se muestre en la plantilla.</p>
+</div>
+
+<h2>Servicios e inyección de dependencias</h2>
+<p>Los componentes deberían ocuparse solo de la vista. La lógica que se comparte —acceso a datos, cálculos, estado común— va en <strong>servicios</strong>: clases normales marcadas con <code>&#64;Injectable</code>. La <strong>inyección de dependencias</strong> (DI) es el mecanismo por el que Angular crea esas clases y las entrega a quien las necesita con <code>inject()</code>:</p>
+<ul>
+  <li><code>&#64;Injectable(&#123; providedIn: 'root' &#125;)</code>: una única instancia compartida por toda la aplicación (patrón <em>singleton</em>).</li>
+  <li><code>providers: [MiServicio]</code> en un componente: una instancia nueva para ese componente y sus hijos.</li>
+  <li>En las pruebas se puede sustituir un servicio real por uno falso sin tocar el componente.</li>
+</ul>
+
+<h3>Comunicarse con un servidor: <code>HttpClient</code></h3>
+<p>Para pedir datos a una API se usa el servicio <code>HttpClient</code>. Desde Angular 21 está disponible por defecto en las aplicaciones nuevas, pero conviene registrarlo explícitamente con <code>provideHttpClient()</code> cuando quieras configurarlo (por ejemplo, para añadir interceptores que incluyan un token en cada petición):</p>
+<pre data-lang="ts" data-file="src/app/app.config.ts (añadir)"><code>import &#123; provideHttpClient &#125; from '&#64;angular/common/http';
+
+export const appConfig: ApplicationConfig = &#123;
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideRouter(routes),
+    provideHttpClient()
+  ]
+&#125;;</code></pre>
+<pre data-lang="ts" data-file="src/app/usuarios/usuario-api.ts"><code>import &#123; Injectable, inject, signal &#125; from '&#64;angular/core';
+import &#123; HttpClient &#125; from '&#64;angular/common/http';
+
+export interface Usuario &#123; id: number; name: string; email: string; &#125;
+
+&#64;Injectable(&#123; providedIn: 'root' &#125;)
+export class UsuarioApi &#123;
+  private readonly http = inject(HttpClient);
+  readonly usuarios = signal&lt;Usuario[]&gt;([]);
+
+  cargar(): void &#123;
+    this.http
+      .get&lt;Usuario[]&gt;('https://jsonplaceholder.typicode.com/users')
+      .subscribe(datos =&gt; this.usuarios.set(datos));
+  &#125;
+&#125;</code></pre>
+<p><code>get()</code> devuelve un <strong>Observable</strong> de RxJS: la petición no se envía hasta que alguien se «suscribe» con <code>subscribe()</code>. Al llegar la respuesta, la guardamos en una señal y la plantilla se actualiza.</p>
+
+<h2>El enrutador</h2>
+<p>El enrutador asocia URLs con componentes (lo vimos en el apartado 4). Otras posibilidades habituales:</p>
+<pre data-lang="ts" data-file="Rutas con parámetros y protección"><code>export const routes: Routes = [
+  &#123; path: 'tareas/:id', component: TareaDetalle &#125;,          // /tareas/42
+  &#123; path: 'admin', component: Panel, canActivate: [soloAdmin] &#125;, // guardián
+  &#123; path: '', redirectTo: 'inicio', pathMatch: 'full' &#125;      // redirección
+];
+
+// En TareaDetalle, leer el parámetro :id con una entrada
+// (requiere provideRouter(routes, withComponentInputBinding()))
+readonly id = input.required&lt;string&gt;();</code></pre>
+
+<h2>Ciclo de vida de un componente</h2>
+<p>Angular crea, actualiza y destruye los componentes, y permite ejecutar código en ciertos momentos implementando estos métodos:</p>
+<table>
+  <thead><tr><th>Método / función</th><th>Cuándo se ejecuta</th><th>Uso típico</th></tr></thead>
+  <tbody>
+    <tr><td><code>constructor</code></td><td>Al crear la instancia.</td><td>Inyectar dependencias, crear <code>effect()</code>.</td></tr>
+    <tr><td><code>ngOnInit()</code></td><td>Una vez, cuando ya están disponibles las entradas.</td><td>Cargar datos iniciales.</td></tr>
+    <tr><td><code>ngOnChanges()</code></td><td>Cada vez que cambia una entrada.</td><td>Reaccionar a nuevos datos del padre (con señales casi no hace falta).</td></tr>
+    <tr><td><code>afterNextRender()</code></td><td>Después de pintar en el DOM.</td><td>Integrar librerías que necesitan el DOM (gráficos, mapas).</td></tr>
+    <tr><td><code>ngOnDestroy()</code></td><td>Justo antes de eliminar el componente.</td><td>Cancelar temporizadores y suscripciones.</td></tr>
+  </tbody>
+</table>
+
+<h2>¿Cómo se editan y modifican los ficheros?</h2>
+<p>Todos los ficheros de un proyecto Angular son <strong>texto plano</strong> y se editan con cualquier editor; Visual Studio Code con <em>Angular Language Service</em> es lo más cómodo porque entiende las plantillas. Lo importante es saber <strong>quién</strong> debe tocar cada fichero:</p>
+<table>
+  <thead><tr><th>Tipo</th><th>Ficheros</th><th>¿Quién los modifica?</th></tr></thead>
+  <tbody>
+    <tr><td>Código de la aplicación</td><td><code>src/**/*.ts</code>, <code>*.html</code>, <code>*.css</code></td><td><strong>Tú</strong>, constantemente. Créalos con <code>ng generate</code> para respetar la estructura.</td></tr>
+    <tr><td>Configuración del proyecto</td><td><code>angular.json</code>, <code>tsconfig*.json</code></td><td>Tú, de vez en cuando (opciones de compilación, presupuestos de tamaño, estilos globales).</td></tr>
+    <tr><td>Dependencias</td><td><code>package.json</code>, <code>package-lock.json</code></td><td>npm y la CLI (<code>npm install</code>, <code>ng add</code>, <code>ng update</code>). Evita editarlos a mano.</td></tr>
+    <tr><td>Generados</td><td><code>node_modules/</code>, <code>dist/</code>, <code>.angular/</code></td><td><strong>Nadie</strong>. Se regeneran; están en <code>.gitignore</code>.</td></tr>
+  </tbody>
+</table>
+<p>Cuando guardas un fichero con <code>ng serve</code> en marcha, el servidor recompila solo lo necesario y el navegador se actualiza; los cambios de estilos y de plantillas se aplican incluso sin recargar la página (<em>Hot Module Replacement</em>). Los cambios en <code>angular.json</code> o en <code>tsconfig.json</code>, en cambio, requieren detener y volver a arrancar <code>ng serve</code>.</p>
+<pre data-lang="json" data-file="angular.json (fragmento)"><code>"build": &#123;
+  "builder": "&#64;angular/build:application",
+  "options": &#123;
+    "browser": "src/main.ts",
+    "tsConfig": "tsconfig.app.json",
+    "assets": [&#123; "glob": "**/*", "input": "public" &#125;],
+    "styles": ["src/styles.css"]
+  &#125;,
+  "configurations": &#123;
+    "production": &#123;
+      "budgets": [
+        &#123; "type": "initial", "maximumWarning": "500kB", "maximumError": "1MB" &#125;
+      ],
+      "outputHashing": "all"
+    &#125;
+  &#125;
+&#125;</code></pre>
+<p>El <em>builder</em> <code>&#64;angular/build:application</code> usa <strong>esbuild</strong> para compilar y <strong>Vite</strong> como servidor de desarrollo, lo que hace que la compilación sea muy rápida. Los <code>budgets</code> avisan si la aplicación supera un tamaño razonable.</p>
+<h3>Mantener el proyecto al día</h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng update                               # lista las actualizaciones disponibles
+$ ng update &#64;angular/core &#64;angular/cli    # actualiza y migra el código automáticamente
+$ ng add &#64;angular/material                # añade una librería y la configura</code></pre>
+<p><code>ng update</code> no solo cambia los números de versión: ejecuta <strong>migraciones</strong> que reescriben tu código cuando una API cambia. Consulta antes la guía interactiva de <a href="https://angular.dev/update-guide">angular.dev/update-guide</a>.</p>
+
+<h3>Del código fuente al navegador: la compilación</h3>
+<p>El navegador no entiende TypeScript ni la sintaxis de las plantillas. Al compilar, Angular hace estas transformaciones:</p>
+<ol>
+  <li>El <strong>compilador de Angular</strong> (AOT, <em>Ahead-of-Time</em>) convierte cada plantilla en instrucciones JavaScript que crean y actualizan el DOM, y detecta errores en las plantillas.</li>
+  <li><strong>TypeScript</strong> comprueba los tipos y genera JavaScript.</li>
+  <li><strong>esbuild</strong> une los módulos en paquetes (<em>bundles</em>), elimina el código no usado (<em>tree shaking</em>), los minimiza y separa las rutas con carga diferida en ficheros aparte.</li>
+</ol>
+
+<h2>¿Cómo se referencian los ficheros creados?</h2>
+<h3>Dentro del mismo proyecto</h3>
+<ul>
+  <li><strong>Entre ficheros TypeScript</strong>: con módulos ES (<code>export</code> en uno, <code>import &#123; TareaStore &#125; from './tareas/tarea-store'</code> en otro). La ruta es relativa y sin extensión.</li>
+  <li><strong>Entre componentes</strong>: el componente hijo se añade a <code>imports</code> del padre y se usa en la plantilla por su selector.</li>
+  <li><strong>Plantilla y estilos</strong>: <code>templateUrl</code> y <code>styleUrl</code> con rutas relativas al <code>.ts</code>.</li>
+  <li><strong>Imágenes y ficheros estáticos</strong>: se guardan en <code>public/</code> y se referencian desde la raíz, por ejemplo <code>&lt;img src="logo.png"&gt;</code>. La ruta se resuelve respecto al <code>&lt;base href&gt;</code>, por eso funciona también en GitHub Pages.</li>
+  <li><strong>Alias de rutas</strong>: para evitar <code>../../../</code> se pueden definir alias en <code>tsconfig.json</code> (<code>"paths": &#123; "&#64;tareas/*": ["src/app/tareas/*"] &#125;</code>).</li>
+</ul>
+
+<h3>Desde otras aplicaciones</h3>
+<table>
+  <thead><tr><th>Forma</th><th>Cómo</th><th>Cuándo usarla</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Aplicación compilada</strong></td><td>El contenido de <code>dist/…/browser</code> es una web estática: se publica en cualquier servidor (Apache, Nginx, GitHub Pages, Netlify…) y se enlaza por su URL o se incrusta con un <code>&lt;iframe&gt;</code>.</td><td>Lo más habitual.</td></tr>
+    <tr><td><strong>Angular Elements</strong></td><td>Convierte un componente en un <em>Web Component</em> estándar que se usa como <code>&lt;mi-saludo&gt;</code> en cualquier página HTML, incluso hecha con otro framework.</td><td>Integrar un widget en una web existente.</td></tr>
+    <tr><td><strong>Librería</strong></td><td><code>ng generate library</code> crea una librería; se compila con <code>ng build</code>, se publica con <code>npm publish</code> y otro proyecto la instala con <code>npm install</code>.</td><td>Reutilizar componentes y servicios entre varios proyectos Angular.</td></tr>
+    <tr><td><strong>API compartida</strong></td><td>La aplicación no expone datos; los pide a una API que también pueden usar una app móvil u otra web.</td><td>Compartir datos, no interfaz.</td></tr>
+    <tr><td><strong>Microfrontends</strong></td><td>Varias aplicaciones Angular independientes que se cargan dentro de una aplicación «contenedora» (por ejemplo, con Native Federation).</td><td>Proyectos muy grandes con varios equipos.</td></tr>
+  </tbody>
+</table>
+<pre data-lang="ts" data-file="Angular Elements: src/main.ts"><code>import &#123; createApplication &#125; from '&#64;angular/platform-browser';
+import &#123; createCustomElement &#125; from '&#64;angular/elements';
+import &#123; Saludo &#125; from './app/saludo/saludo';
+
+createApplication().then(app =&gt; &#123;
+  const SaludoElement = createCustomElement(Saludo, &#123; injector: app.injector &#125;);
+  customElements.define('mi-saludo', SaludoElement);
+&#125;);</code></pre>
+<pre data-lang="html" data-file="Cualquier página HTML"><code>&lt;script type="module" src="main.js"&gt;&lt;/script&gt;
+&lt;mi-saludo nombre="Ana"&gt;&lt;/mi-saludo&gt;</code></pre>
+<p>Las entradas del componente (<code>nombre = input('')</code>) se convierten en atributos del elemento personalizado. Para usarlo hay que instalar el paquete con <code>npm install &#64;angular/elements</code>.</p>
+
+<h2>¿Dónde se genera el HTML? CSR, SSR y SSG</h2>
+<p>Todas las aplicaciones de este tutorial se pintan en el navegador. Es el modo por defecto de Angular, pero no el único. Decidir dónde se genera el HTML influye en la velocidad de la primera carga y en cómo ven la página los buscadores.</p>
+<div class="tabla-scroll">
+<table>
+  <thead><tr><th>Modo</th><th>Cuándo se genera el HTML</th><th>Ventajas</th><th>Inconvenientes</th><th>Dónde se publica</th></tr></thead>
+  <tbody>
+    <tr><td><strong>CSR</strong><br><em>Client-Side Rendering</em></td><td>En el navegador, cada vez que se abre la página.</td><td>Es el más sencillo y funciona con cualquier API del navegador.</td><td>Hasta que llega el JavaScript, la página está vacía: primera carga más lenta y peor posicionamiento en buscadores.</td><td>Cualquier servidor estático (GitHub Pages).</td></tr>
+    <tr><td><strong>SSR</strong><br><em>Server-Side Rendering</em></td><td>En el servidor, en cada petición.</td><td>La primera pantalla llega ya pintada y puede ser distinta para cada usuario.</td><td>Necesita un servidor que ejecute Angular (Node.js) y código que no dependa del navegador.</td><td>Servidor Node.js o plataforma <em>serverless</em>.</td></tr>
+    <tr><td><strong>SSG</strong><br><em>Static Site Generation</em> o prerenderizado</td><td>Una sola vez, al ejecutar <code>ng build</code>.</td><td>Lo más rápido y barato de servir; buen posicionamiento.</td><td>Solo sirve para contenido igual para todos; para cambiarlo hay que volver a compilar.</td><td>Cualquier servidor estático o CDN.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Los tres modos se pueden combinar en una misma aplicación. Angular lo llama <strong>renderizado híbrido</strong>: cada ruta puede usar un modo distinto.</p>
+
+<h3>Cómo se activa</h3>
+<pre data-lang="bash" data-file="Terminal"><code>$ ng new mi-app --ssr        # proyecto nuevo
+$ ng add &#64;angular/ssr        # proyecto que ya existe</code></pre>
+<p>El comando añade los ficheros del servidor (<code>server.ts</code>, <code>main.server.ts</code>, <code>app.config.server.ts</code>) y un fichero de rutas del servidor en el que se indica el modo de cada página:</p>
+<pre data-lang="ts" data-file="src/app/app.routes.server.ts"><code>import &#123; RenderMode, ServerRoute &#125; from '&#64;angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [
+  &#123; path: '', renderMode: RenderMode.Prerender &#125;,      // portada: se genera al compilar (SSG)
+  &#123; path: 'perfil', renderMode: RenderMode.Server &#125;,   // datos de cada usuario: en cada petición (SSR)
+  &#123; path: '**', renderMode: RenderMode.Client &#125;        // el resto, en el navegador (CSR)
+];</code></pre>
+<p>Por defecto, <code>ng add &#64;angular/ssr</code> prerenderiza todas las rutas y genera además un servidor. La opción <code>"outputMode"</code> de <code>angular.json</code> decide qué se publica: con <code>"server"</code> se incluye el servidor Node.js necesario para SSR; con <code>"static"</code> solo se generan ficheros HTML, CSS y JavaScript, válidos para CSR y SSG.</p>
+
+<h3>Hidratación</h3>
+<p>Con SSR o SSG, el navegador recibe una página ya pintada pero todavía «sin vida»: los botones no responden hasta que llega el JavaScript. En lugar de volver a pintarla, Angular la <strong>hidrata</strong>: reutiliza el HTML que ya existe y le conecta los eventos y el estado. <code>ng add &#64;angular/ssr</code> lo activa en <code>app.config.ts</code> con <code>provideClientHydration(withEventReplay())</code>. La repetición de eventos (<em>event replay</em>) guarda los clics que se hacen antes de que termine la hidratación y los aplica después.</p>
+<p>Con la <strong>hidratación incremental</strong>, activada por defecto desde Angular 22, cada bloque <code>&#64;defer</code> se hidrata solo cuando hace falta, por ejemplo cuando aparece en pantalla:</p>
+<pre data-lang="html" data-file="Plantilla"><code>&#64;defer (hydrate on viewport) &#123;
+  &lt;app-comentarios /&gt;
+&#125;</code></pre>
+<div class="aviso"><strong><i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> En el servidor no hay navegador</strong>
+  <p>Durante SSR y SSG no existen <code>window</code>, <code>document</code>, <code>localStorage</code> ni <code>navigator</code>. El código que los usa debe ejecutarse solo en el navegador, por ejemplo dentro de <code>afterNextRender()</code>, que no se ejecuta en el servidor. Para acceder al documento se usa el token <code>DOCUMENT</code> en lugar de la variable global.</p>
+</div>
+
+<h3>¿Qué modo usa este tutorial?</h3>
+<p>Esta web está hecha con Angular y se publica en GitHub Pages, que solo sirve ficheros estáticos, así que usa <strong>CSR</strong>. Como su contenido es igual para todos los lectores, sería un buen candidato para <strong>SSG</strong>. Bastaría con ejecutar <code>ng add &#64;angular/ssr</code>, poner <code>"outputMode": "static"</code> y dejar todas las rutas en <code>RenderMode.Prerender</code>. Así, <code>ng build</code> generaría un HTML completo por apartado (<code>dist/…/browser/instalacion/index.html</code>…), que se seguiría publicando en GitHub Pages y que los buscadores leerían sin ejecutar JavaScript.</p>
+<p>Antes habría que revisar el código que usa el navegador directamente: el servicio del modo oscuro usa <code>document</code> y <code>localStorage</code> al arrancar. En cambio, el índice «En esta página» ya lee los títulos dentro de <code>afterNextRender()</code>.</p>
+
+<div class="ejercicio"><strong><i class="bi bi-pencil-square" aria-hidden="true"></i> Prueba tú</strong>
+  <p>Abre Angular DevTools sobre la aplicación de tareas, selecciona un <code>TareaItem</code> y observa el valor de su entrada <code>tarea</code>. Marca la tarea y comprueba cómo cambia. Después, en la pestaña <em>Profiler</em>, graba mientras añades una tarea y mira qué componentes se actualizan.</p>
+</div>
